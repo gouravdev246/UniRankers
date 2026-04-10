@@ -49,9 +49,31 @@ const updateAndSaveScore = async (userId) => {
 };
 
 
-const recalculateUserRanking = async ()=>{
-    
-    
 
-}
-export { calculateScore, updateAndSaveScore , recalculateUserRanking};
+const recalculateUserRanking = async () => {
+    try {
+        console.log("Starting platform-wide ranking recalculation...");
+        
+        // Fetch all users
+        const users = await User.find({});
+        
+        const updatePromises = users.map(async (user) => {
+            const newScore = calculateScore(user);
+            if (user.rankingScore !== newScore) {
+                user.rankingScore = newScore;
+                return user.save();
+            }
+            return null;
+        });
+
+        await Promise.all(updatePromises);
+        
+        console.log(`Successfully recalculated rankings for ${users.length} users.`);
+        return { success: true, processedCount: users.length };
+    } catch (error) {
+        console.error("Critical error during bulk ranking recalculation:", error);
+        throw error;
+    }
+};
+
+export { calculateScore, updateAndSaveScore, recalculateUserRanking };

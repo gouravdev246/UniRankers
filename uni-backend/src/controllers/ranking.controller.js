@@ -37,14 +37,17 @@ const getLeaderboard = async (req, res) => {
     }
 };
 const getUserRank = async (req, res) => {
-    const token = req.cookies.token;
-    if (!token) {
-        return res.status(401).json({ message: "No token provided, access denied" });
+    const id = req.params.id;
+    if (!id) {
+        return res.status(401).json({ message: "No id provided, access denied" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findOne(id).select('rankingScore rankByYear rankOverall')
+    if(!user){
+        return res.status(401).json({message: "User not found"})
 
-    const user = await User.findById(decoded.id).select()
+    }
+    return res.status(200).json({message : "User Found!!" , user : user})
 
 }
-export { getLeaderboard };
+export { getLeaderboard ,getUserRank  };
