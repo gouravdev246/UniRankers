@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniRankers | Complete Master API Documentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --accent: #f59e0b;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.98);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+        .logo { font-size: 1.6rem; font-weight: 700; margin-bottom: 2.5rem; color: var(--primary); }
+        .nav-group { margin-bottom: 2rem; }
+        .nav-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 1rem; font-weight: 600; }
+        .nav-link {
+            display: block; padding: 0.65rem 0.85rem; color: var(--text-muted);
+            text-decoration: none; font-size: 0.92rem; border-radius: 0.5rem;
+            transition: all 0.2s; margin-bottom: 0.25rem;
+        }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-link.active { color: var(--text); background: rgba(59,130,246,0.15); border-left: 3px solid var(--primary); }
+
+        .main { flex: 1; margin-left: 280px; padding: 4rem 8%; max-width: 1200px; }
+        h1 { font-size: 3.2rem; font-weight: 800; background: linear-gradient(to right, #fff, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem; }
+        h2 { font-size: 2.2rem; color: var(--primary); margin: 3rem 0 1.5rem; }
+        h3 { font-size: 1.6rem; margin: 2.5rem 0 1rem; color: #e2e8f0; }
+        
+        .endpoint {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            padding: 2.2rem;
+            margin-bottom: 3rem;
+        }
+        .endpoint-header {
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap;
+        }
+        .method {
+            padding: 0.4rem 1rem; border-radius: 0.5rem; font-weight: 800; font-size: 0.85rem;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .get  { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+        .post { background: rgba(59,130,246,0.15); color: var(--primary); border: 1px solid rgba(59,130,246,0.3); }
+        .put  { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .delete { background: rgba(239,68,68,0.15); color: var(--error); border: 1px solid rgba(239,68,68,0.3); }
+
+        .url { font-family: 'Fira Code', monospace; font-size: 1.05rem; color: #fff; }
+        .tag { padding: 0.2rem 0.6rem; background: rgba(255,255,255,0.05); border-radius: 9999px; font-size: 0.78rem; margin-right: 0.5rem; }
+        .planned { background: #6366f1; color: white; }
+
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: rgba(255,255,255,0.03); color: var(--text); }
+        .param-name { color: var(--primary); font-family: 'Fira Code', monospace; }
+
+        pre {
+            background: #0a0f1c;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            font-size: 0.92rem;
+        }
+        code { font-family: 'Fira Code', monospace; color: #cbd5e1; }
+
+        .status-pill { padding: 0.25rem 0.7rem; border-radius: 0.3rem; font-size: 0.8rem; font-weight: 700; }
+        .implemented { background: var(--success); color: white; }
+        .planned-badge { background: #6366f1; color: white; padding: 0.2rem 0.6rem; border-radius: 0.3rem; font-size: 0.75rem; }
+
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 2rem 5%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">🚀 UniRankers</div>
+            
+            <div class="nav-group">
+                <div class="nav-title">Overview</div>
+                <a href="#overview" class="nav-link">System Overview</a>
+                <a href="#models" class="nav-link">Database Models</a>
+                <a href="#scoring" class="nav-link">Scoring & Ranking Algorithm</a>
+                <a href="#roadmap" class="nav-link">Implementation Roadmap</a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-title">API Reference</div>
+                <a href="#auth" class="nav-link">Authentication</a>
+                <a href="#users" class="nav-link">Users & Profiles</a>
+                <a href="#posts" class="nav-link">Posts & Feed</a>
+                <a href="#social" class="nav-link">Social Features</a>
+                <a href="#rankings" class="nav-link">Rankings & Leaderboard</a>
+                <a href="#teamfinder" class="nav-link">Team Finder</a>
+                <a href="#other" class="nav-link">Other Features</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <section id="overview">
+                <h1>UniRankers — Complete Master API Documentation</h1>
+                <p><strong>Version:</strong> v1 • Last Updated: 2026-04-10</p>
+                <p>UniRankers is a platform that ranks university students based on academic performance, achievements, and platform engagement. It includes user profiles, post sharing, leaderboards, social features, and team collaboration tools.</p>
+                
+                <div class="endpoint">
+                    <h3>Technical Overview</h3>
+                    <p><strong>Base URL:</strong> <code>http://localhost:5000/api/v1</code> (update for production)</p>
+                    <p><strong>Authentication:</strong> JWT via HTTP-only cookie or <code>Authorization: Bearer &lt;token&gt;</code> header</p>
+                    <p><strong>Data Format:</strong> JSON • Status Codes follow standard REST conventions</p>
+                </div>
+            </section>
+
+            <!-- Database Models -->
+            <section id="models">
+                <h2>Database Models</h2>
+                <div class="endpoint">
+                    <h3>User Model (Enhanced)</h3>
+                    <table>
+                        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">name</td><td>String</td><td>Full name</td></tr>
+                            <tr><td class="param-name">regID</td><td>String</td><td>University Registration ID (unique)</td></tr>
+                            <tr><td class="param-name">email</td><td>String</td><td>Unique email</td></tr>
+                            <tr><td class="param-name">role</td><td>Enum</td><td>student (default), admin, mentor, teacher</td></tr>
+                            <tr><td class="param-name">department</td><td>String</td><td>e.g., CSE</td></tr>
+                            <tr><td class="param-name">semester</td><td>String</td><td>e.g., 6</td></tr>
+                            <tr><td class="param-name">year</td><td>Number</td><td>1, 2, 3, or 4</td></tr>
+                            <tr><td class="param-name">cgpa</td><td>Number</td><td>0.0 – 10.0</td></tr>
+                            <tr><td class="param-name">hostel</td><td>String</td><td>Hostel name</td></tr>
+                            <tr><td class="param-name">profileimage</td><td>String</td><td>Cloudinary URL</td></tr>
+                            <tr><td class="param-name">socialprofile</td><td>String</td><td>e.g., GitHub / LinkedIn link</td></tr>
+                            <tr><td class="param-name">rankingScore</td><td>Number</td><td>Auto-calculated prestige score</td></tr>
+                            <tr><td class="param-name">hackathonCount / projectCount / etc.</td><td>Number</td><td>Achievement counters (auto-incremented via posts)</td></tr>
+                            <tr><td class="param-name">codingProfiles</td><td>Object</td><td>leetcode, hackerrank, github stats</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Post Model</h3>
+                    <table>
+                        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">description</td><td>String</td><td>Required</td></tr>
+                            <tr><td class="param-name">category</td><td>String</td><td>certificate, hackathon, project, others, post</td></tr>
+                            <tr><td class="param-name">image</td><td>Array</td><td>Max 5 Cloudinary URLs</td></tr>
+                            <tr><td class="param-name">author</td><td>ObjectId → User</td><td>Post creator</td></tr>
+                            <tr><td class="param-name">likes</td><td>Array</td><td>References to likes</td></tr>
+                            <tr><td class="param-name">comments</td><td>Array</td><td>References to Comment model</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Scoring Algorithm -->
+            <section id="scoring">
+                <h2>Scoring & Ranking Algorithm</h2>
+                <div class="endpoint">
+                    <h3>Ranking Score Calculation</h3>
+                    <p>The system awards prestige points based on academics, achievements, and engagement. Scores update automatically on profile updates and post creation.</p>
+                    
+                    <table>
+                        <thead><tr><th>Category</th><th>Points / Multiplier</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td>CGPA</td><td>cgpa × 200</td><td>Maximum 2000 points</td></tr>
+                            <tr><td>Hackathon</td><td>+150 per event</td><td>Via post category</td></tr>
+                            <tr><td>Project</td><td>+100 per project</td><td>Via post category</td></tr>
+                            <tr><td>Internship</td><td>+200 per internship</td><td></td></tr>
+                            <tr><td>Certificate</td><td>+50 or +100 per certificate</td><td>Slight variation in sources</td></tr>
+                            <tr><td>LeetCode / HackerRank</td><td>+2 or +10 per solved problem</td><td>Self-reported or via codingProfiles</td></tr>
+                            <tr><td>GitHub Commits</td><td>+0.5 or +5 per commit</td><td></td></tr>
+                            <tr><td>Platform Post</td><td>+10 per post</td><td>Encourages engagement</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Admin-only endpoint</strong> available to trigger full recalculation.</p>
+                </div>
+            </section>
+
+            <!-- Authentication -->
+            <section id="auth">
+                <h2>Authentication API</h2>
+                <!-- Register -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/register</span>
+                        <span class="tag">No Auth</span>
+                    </div>
+                    <p>Creates a new user account. Requires valid OTP sent to email.</p>
+                    <pre><code>{
+  "name": "John Doe",
+  "regID": "12200001",
+  "email": "john@example.com",
+  "password": "securepassword",
+  "otp": "123456",
+  "role": "student"
+}</code></pre>
+                </div>
+
+                <!-- Login, Google, Forgot Password, OTP, Update -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/login</span>
+                    </div>
+                    <p>Authenticates user and sets JWT cookie.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/google</span>
+                    </div>
+                    <p>Google OAuth2 login/registration.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/forget</span>
+                    </div>
+                    <p>Reset password using OTP.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/otp</span>
+                    </div>
+                    <p>Send OTP to email for registration or password reset.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/update</span>
+                        <span class="tag">Auth Required</span>
+                    </div>
+                    <p>Update basic profile information (name, department, semester, cgpa, hostel, profileimage, socialprofile).</p>
+                </div>
+            </section>
+
+            <!-- Posts -->
+            <section id="posts">
+                <h2>Posts & Feed API</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/posts/create</span>
+                        <span class="tag">Auth Required</span>
+                    </div>
+                    <p>Multipart form-data: description, category, up to 5 images.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/posts/all</span>
+                    </div>
+                    <p>Paginated list of all posts.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/posts/user/:id</span>
+                    </div>
+                    <p>User's own posts (paginated).</p>
+                </div>
+            </section>
+
+            <!-- Social Features -->
+            <section id="social">
+                <h2>Social Features (Likes & Comments)</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/likes/:postId/toggle</span>
+                        <span class="tag">Auth Required</span>
+                    </div>
+                    <p>Toggle like on a post.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/comments/:postid</span>
+                        <span class="tag">Auth Required</span>
+                    </div>
+                    <p>Add comment to a post.</p>
+                </div>
+            </section>
+
+            <!-- Rankings -->
+            <section id="rankings">
+                <h2>Rankings & Leaderboard</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/rankings/leaderboard</span>
+                    </div>
+                    <p>Filter by year, paginated.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/rankings/user/:userId</span>
+                    </div>
+                    <p>Get specific user rank and score.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/rankings/recalculate</span>
+                        <span class="tag">Admin Only</span>
+                    </div>
+                    <p>Trigger full ranking recalculation.</p>
+                </div>
+            </section>
+
+            <!-- Team Finder -->
+            <section id="teamfinder">
+                <h2>Team Finder <span class="planned-badge">Planned</span></h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/team-finder/create</span>
+                        <span class="tag">Auth Required</span>
+                    </div>
+                    <p>Create team proposal for hackathons/projects.</p>
+                </div>
+            </section>
+
+            <!-- Other -->
+            <section id="other">
+                <h2>Other Features</h2>
+                <div class="endpoint">
+                    <h3>Health Check</h3>
+                    <p><strong>GET</strong> <code>/</code> → "Hello Rankers.... Backend is Live!"</p>
+                </div>
+                <div class="endpoint">
+                    <h3>Mentorship & Supporter Badges</h3>
+                    <p><span class="planned-badge">Under Development</span></p>
+                </div>
+            </section>
+
+            <!-- Implementation Roadmap -->
+            <section id="roadmap">
+                <h2>Implementation Roadmap (MVP)</h2>
+                <div class="endpoint">
+                    <h3>Phase 1: Backend Core</h3>
+                    <p>Bug fixes (Cloudinary, RankingSnapshot, etc.) • Auth middleware • Complete Post CRUD</p>
+                    <span class="status-pill implemented">In Progress</span>
+                </div>
+                <div class="endpoint">
+                    <h3>Phase 2: Ranking System</h3>
+                    <p>User model enhancements • Scoring service • Leaderboard API</p>
+                </div>
+                <div class="endpoint">
+                    <h3>Phase 3: Social & Team Finder</h3>
+                    <p>Comments, Likes, Team proposals</p>
+                </div>
+                <div class="endpoint">
+                    <h3>Phase 4: Frontend (Next.js)</h3>
+                    <p>Full responsive UI with dark theme</p>
+                </div>
+            </section>
+
+            <footer style="margin-top: 6rem; text-align: center; color: var(--text-muted);">
+                <p>UniRankers Master Documentation • Generated from all project .md files • 2026</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Simple active nav highlighting
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
