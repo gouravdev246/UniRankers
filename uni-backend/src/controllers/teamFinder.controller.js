@@ -1,6 +1,7 @@
 import TeamProposal from "../models/TeamProposal.js";
 import TeamApplication from "../models/TeamApplication.js";
 import User from "../models/User.js";
+import { createNotification } from "../services/notification.service.js";
 import jwt from "jsonwebtoken";
 
 /**
@@ -92,6 +93,15 @@ const applyToTeam = async (req, res) => {
             message
         });
 
+        // 4. Send Notification to proposal author
+        await createNotification({
+            recipient: proposal.author,
+            sender: applicantId,
+            type: 'team_request',
+            relatedId: proposal._id,
+            message: `someone applied to join your team for ${proposal.eventName || proposal.title}`
+        });
+
         return res.status(201).json({
             success: true,
             message: "Application sent successfully",
@@ -107,9 +117,7 @@ const applyToTeam = async (req, res) => {
     }
 }
 
-/**
- * Manage applications (Accept/Reject) - Only for the author
- */
+
 const manageApplication = async (req, res) => {
     try {
         const { applicationId, status } = req.body; // status: 'accepted' or 'rejected'
@@ -148,6 +156,16 @@ const manageApplication = async (req, res) => {
             success: true,
             message: `Application ${status} successfully`,
             application
+        });
+
+        // Send Notification to applicant
+        const notifyType = status === 'accepted' ? 'team_accepted' : 'team_rejected';
+        await createNotification({
+            recipient: application.applicant,
+            sender: authorId,
+            type: notifyType,
+            relatedId: application.proposalId._id,
+            message: `Your application to join ${application.proposalId.eventName || application.proposalId.title} was ${status}`
         });
 
     } catch (err) {

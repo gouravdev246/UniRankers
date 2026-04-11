@@ -1,5 +1,6 @@
 import Post from "../models/Post.js";
 import Like from "../models/Like.js";
+import { createNotification } from "../services/notification.service.js";
 
 /**
  * Toggle Like: Add a like strictly if not present, remove if it is.
@@ -44,6 +45,15 @@ const toggleLike = async (req, res) => {
             // Update Post.likes array
             await Post.findByIdAndUpdate(postId, {
                 $addToSet: { likes: newLike._id }
+            });
+
+            // Notify post author
+            await createNotification({
+                recipient: post.author,
+                sender: userId,
+                type: 'like',
+                relatedId: post._id,
+                message: `${req.user.name} liked your post`
             });
 
             return res.status(201).json({ 

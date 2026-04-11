@@ -12,9 +12,8 @@ import commentRoutes from './routes/comment.routes.js';
 import likeRoutes from './routes/like.routes.js';
 import rankingRoutes from './routes/ranking.routes.js';
 import teamFinderRoutes from './routes/teamFinder.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import mentorshipRoutes from './routes/mentorship.routes.js';
-import supporterRoutes from './routes/supporter.routes.js';
-import adminRoutes from './routes/admin.routes.js';
 
 const app = express();
 
@@ -35,9 +34,10 @@ app.use('/api/v1/comments', commentRoutes);
 app.use('/api/v1/likes', likeRoutes);
 app.use('/api/v1/rankings', rankingRoutes);
 app.use('/api/v1/team-finder', teamFinderRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/mentorship', mentorshipRoutes);
-app.use('/api/v1/supporter', supporterRoutes);
-app.use('/api/v1/admin', adminRoutes);
+// app.use('/api/v1/supporter', supporterRoutes);
+// app.use('/api/v1/admin', adminRoutes);
 
 // Health Check
 app.get('/', (req, res) => {

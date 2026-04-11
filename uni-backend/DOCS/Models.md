@@ -73,3 +73,16 @@ Represents a user's request to join a specific team.
 | `message` | String | Pitch or intro message from applicant. |
 | `status` | String | `pending`, `accepted`, or `rejected`. |
 
+## Notification Model
+Handles system alerts and social interactions.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `recipient` | ObjectId | User receiving the alert (Indexed). |
+| `sender` | ObjectId | User who triggered the event. |
+| `type` | Enum | `like`, `comment`, `team_request`, `mentorship_update`, etc. |
+| `relatedId` | ObjectId | Reference to the core object (Post, TeamProposal). |
+| `message` | String | User-facing display text. |
+| `read` | Boolean | Whether user has seen it (Default: `false`). |
+
+

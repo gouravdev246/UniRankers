@@ -1,38 +1,52 @@
-import Comment from "../models/Comment";
-import Post from "../models/Post";
-import User from "../models/User";
+import Comment from "../models/Comment.js";
+import Post from "../models/Post.js";
+import User from "../models/User.js";
+import { createNotification } from "../services/notification.service.js";
 
 const addComment = async (req, res) => {
     try {
-        const { postid } = req.params
-        const { text } = req.body
-        const token = req.cookies.token;
+        const { postid } = req.params;
+        const { text } = req.body;
+        const userId = req.user?._id;
 
-        if (!token) {
-            return res.status(401).json({ message: "No token provided, access denied" });
+        if (!text) {
+            return res.status(400).json({ success: false, message: "Comment text is required" });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const user = await User.findById(decoded.id).select("-password");
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        const post = await Post.findById(postid);
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
         }
-        const Newcomment = await Comment.create({
+
+        const newComment = await Comment.create({
             postId: postid,
-            author: decoded.id,
+            author: userId,
             text: text
-        })
-        return res.status(201).json({
-            message: "Comment successfully",
-            comment: Newcomment
-
         });
 
+        // Add reference to post
+        await Post.findByIdAndUpdate(postid, {
+            $push: { comments: newComment._id }
+        });
 
+        // Notify post author
+        await createNotification({
+            recipient: post.author,
+            sender: userId,
+            type: 'comment',
+            relatedId: post._id,
+            message: `${req.user.name} commented on your post: "${text.substring(0, 20)}..."`
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Comment added successfully",
+            comment: newComment
+        });
 
     } catch (err) {
-        console.log("Error in comment add", err)
-
+        console.error("Error in addComment:", err);
+        return res.status(500).json({ success: false, message: err.message });
     }
 }
 

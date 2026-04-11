@@ -146,6 +146,7 @@
                 <a href="#rankings" class="nav-link">Leaderboard</a>
                 <a href="#social" class="nav-link">Likes & Comments</a>
                 <a href="#teamfinder" class="nav-link">Team Finder</a>
+                <a href="#notifications" class="nav-link">Notifications</a>
                 <a href="#other" class="nav-link">Other Features</a>
             </div>
         </aside>
@@ -191,6 +192,17 @@
                             <tr><td><span class="param-name">category</span></td><td>String</td><td>post, hackathon, project, etc.</td></tr>
                             <tr><td><span class="param-name">image</span></td><td>Array</td><td>Max 5 URLs</td></tr>
                             <tr><td><span class="param-name">author</span></td><td>ObjectId</td><td>Ref: User</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:2rem;">Notification Model</h3>
+                    <table class="param-table">
+                        <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="param-name">recipient</span></td><td>ObjectId</td><td>User who receives alert</td></tr>
+                            <tr><td><span class="param-name">type</span></td><td>String</td><td>like, comment, team_request, etc.</td></tr>
+                            <tr><td><span class="param-name">message</span></td><td>String</td><td>Display message</td></tr>
+                            <tr><td><span class="param-name">read</span></td><td>Boolean</td><td>Default: false</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -503,6 +515,43 @@
   "applicationId": "65g...",
   "status": "accepted" 
 }</code></pre>
+                </div>
+            </section>
+
+            <section id="notifications">
+                <h2>Notifications API</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/notifications</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Retrieve a paginated list of alerts for the user.</p>
+                    <div class="code-title">Success Response</div>
+<pre><code>{
+  "success": true,
+  "notifications": [{ "message": "Alice liked your post", "read": false, ... }]
+}</code></pre>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/notifications/unread-count</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Get the number of unread alerts for the notification badge.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method patch">PATCH</span>
+                        <span class="url">/notifications/mark-as-read</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Mark an individual notification as read or all notifications if no ID is provided.</p>
+                    <div class="code-title">Request Body (Optional)</div>
+<pre><code>{ "notificationId": "..." }</code></pre>
                 </div>
             </section>
 
