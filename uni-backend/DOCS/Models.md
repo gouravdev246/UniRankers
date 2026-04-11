@@ -48,13 +48,28 @@ Represents a user's comment on a post.
 | `author` | ObjectId | Reference to the User who commented. |
 | `text` | String | Comment text (max 500 chars). |
 
-## Team Proposal Model (Planned)
+## Team Proposal Model
 Represents a request to form a team for an event.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `author` | ObjectId | Reference to the creator. |
+| `author` | ObjectId | Reference to the core User creator. |
 | `title` | String | Heading for the proposal. |
-| `skillsNeeded`| Array | List of required skills. |
-| `teamSize` | Number | Targeted team size. |
+| `description` | String | Detailed requirements and event info. |
+| `eventName` | String | The target hackathon or competition. |
+| `skillsNeeded`| Array | List of required skills (Strings). |
+| `teamSize` | Number | Targeted team size (Default: 4). |
+| `currentMembers`| Array | References to Users already in the team. |
 | `status` | String | `open` or `closed`. |
+| `deadline` | Date | Cut-off date for applications. |
+
+## Team Application Model
+Represents a user's request to join a specific team.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `proposalId` | ObjectId | Reference to the TeamProposal. |
+| `applicant` | ObjectId | Reference to the User applying. |
+| `message` | String | Pitch or intro message from applicant. |
+| `status` | String | `pending`, `accepted`, or `rejected`. |
+
