@@ -2,10 +2,11 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import nodemailer from 'nodemailer';
+import { ENV } from '../config/env.js';
 import User from '../models/User.js';
 import OTP from '../models/OTP.js';
 
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const client = new OAuth2Client(ENV.GOOGLE_CLIENT_ID);
 
 export const registerUser = async (req, res) => {
     try {
@@ -39,7 +40,7 @@ export const registerUser = async (req, res) => {
         const token = jwt.sign({
             id: newUser._id,
             email: newUser.email
-        }, process.env.JWT_SECRET);
+        }, ENV.JWT_SECRET);
 
         res.cookie('token', token, {
             httpOnly: true,
@@ -79,7 +80,7 @@ export const loginUser = async (req, res) => {
         const token = jwt.sign({
             id: user._id,
             email: user.email
-        }, process.env.JWT_SECRET);
+        }, ENV.JWT_SECRET);
 
         res.cookie('token', token, {
             httpOnly: true,
@@ -187,7 +188,7 @@ export const googleLogin = async (req, res) => {
 
         const appToken = jwt.sign(
             { id: user._id, email: user.email },
-            process.env.JWT_SECRET,
+            ENV.JWT_SECRET,
             { expiresIn: '7d' }
         );
 
@@ -222,8 +223,8 @@ export const otpGenerator = async (req, res) => {
         const otp = Math.floor(100000 + Math.random() * 900000);
         await OTP.create({ email, otp });
 
-        const emailUser = process.env.EMAIL_USER?.trim();
-        const emailPass = process.env.EMAIL_PASS?.trim();
+        const emailUser = ENV.EMAIL_USER?.trim();
+        const emailPass = ENV.EMAIL_PASS?.trim();
 
         if (!emailUser || !emailPass) {
             throw new Error("Email configuration missing in .env");

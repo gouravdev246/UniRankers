@@ -3,7 +3,9 @@
 
 
 import jwt from 'jsonwebtoken'
-import User from '../models/User';
+import { ENV } from '../config/env.js';
+import User from '../models/User.js';
+import Post from '../models/Post.js';
 
 
 
@@ -17,7 +19,7 @@ const roleValidate = async (req, res, next) => {
             return res.status(401).json({ message: "No token provided, access denied" });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, ENV.JWT_SECRET);
 
         const user = await User.findById(decoded.id).select("-password");
         if (!user) {
@@ -50,7 +52,7 @@ const deletePostAuthMiddleware = async (req, res, next) => {
             return res.status(401).json({ message: "No token provided" });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, ENV.JWT_SECRET);
         const user = await User.findById(decoded.id).select("-password");
 
         if (!user) {

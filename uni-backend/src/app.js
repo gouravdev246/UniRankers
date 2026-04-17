@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import 'dotenv/config';
+// Redundant dotenv config removed, now managed in src/config/env.js
 
 // Import Routes
 import authRoutes from './routes/auth.routes.js';

@@ -50,25 +50,46 @@ const updateAndSaveScore = async (userId) => {
 
 
 
+/**
+ * Bulk recalculate scores AND ranks for all users in the system.
+ * This function calculates:
+ * 1. Ranking Score (based on weights)
+ * 2. Overall Rank (1, 2, 3...)
+ * 3. Year-wise Rank (Top student in 1st year, 2nd year, etc.)
+ */
 const recalculateUserRanking = async () => {
     try {
-        console.log("Starting platform-wide ranking recalculation...");
+        console.log("Starting full ranking recalculation...");
         
-        // Fetch all users
+        // 1. Fetch all users
         const users = await User.find({});
-        
-        const updatePromises = users.map(async (user) => {
-            const newScore = calculateScore(user);
-            if (user.rankingScore !== newScore) {
-                user.rankingScore = newScore;
-                return user.save();
-            }
-            return null;
+
+        // 2. First pass: Update everyone's rankingScore
+        for (let user of users) {
+          user.rankingScore = calculateScore(user);
+        }
+
+        // 3. Overall Ranking (Sort by score DESC)
+        users.sort((a, b) => b.rankingScore - a.rankingScore);
+        users.forEach((user, index) => {
+            user.rankOverall = index + 1; // Rank 1 is the highest score
         });
 
-        await Promise.all(updatePromises);
+        // 4. Year-wise Ranking
+        const years = [1, 2, 3, 4];
+        for (let year of years) {
+            const yearUsers = users.filter(u => u.year === year);
+            // Already sorted descending by overall ranking, so we just assign local ranks
+            yearUsers.forEach((user, index) => {
+                user.rankByYear = index + 1;
+            });
+        }
+
+        // 5. Save all changes (using individual saves to trigger any hooks if needed)
+        const savePromises = users.map(user => user.save());
+        await Promise.all(savePromises);
         
-        console.log(`Successfully recalculated rankings for ${users.length} users.`);
+        console.log(`Successfully updated rankings for ${users.length} users.`);
         return { success: true, processedCount: users.length };
     } catch (error) {
         console.error("Critical error during bulk ranking recalculation:", error);

@@ -1,5 +1,7 @@
 import Post from "../models/Post.js";
 import User from "../models/User.js";
+import Like from "../models/Like.js";
+import Comment from "../models/Comment.js";
 import { uploadOnCloudinary } from "../services/cloudynary.service.js";
 import { updateAndSaveScore } from "../services/ranking.service.js";
 

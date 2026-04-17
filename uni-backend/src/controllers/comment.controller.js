@@ -52,30 +52,62 @@ const addComment = async (req, res) => {
 
 const getCommentsByPost = async (req, res) => {
     try {
-        const limit = parseInt(req.query.limit, 10) || 10;
-        const { postid } = req.params
-        const PostComm = await Post.findById(postid).populate('comments').limit(limit)
-        if (!PostComm) {
-            return res.status(404).json({ message: "No Comments" })
+        const { postid } = req.params;
+
+        // Check if post exists
+        const post = await Post.findById(postid);
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
         }
-        return res.status(302).json({ message: "Comments Found", comments: PostComm })
+
+        // Find comments and populate author info
+        const comments = await Comment.find({ postId: postid })
+            .populate('author', 'name profileimage university')
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: comments.length,
+            comments
+        });
 
     } catch (err) {
-        console.log("Error in getCommentsbyPost", err)
+        console.error("Error in getCommentsByPost:", err);
+        return res.status(500).json({ success: false, message: "Internal Server Error while fetching comments" });
     }
 }
 
 const deleteComment = async (req, res) => {
     try {
+        const { commentId } = req.params;
+        const userId = req.user._id;
 
-        const id = req.query.id
-        if (!id) {
-            return res.status(404).json({ message: "Comment Not Exsist" })
+        const comment = await Comment.findById(commentId);
+        if (!comment) {
+            return res.status(404).json({ success: false, message: "Comment not found" });
         }
-        const delComm = await Comment.findOneAndDelete(id)
-        return res.status(200).json({ message: "Comment Delete SuccessFully", com: delComm })
+
+        // Check if the user is the author of the comment
+        if (comment.author.toString() !== userId.toString()) {
+            return res.status(403).json({ success: false, message: "Unauthorized: You can only delete your own comments" });
+        }
+
+        // Delete the comment
+        await Comment.findByIdAndDelete(commentId);
+
+        // Remove the comment reference from the Post document
+        await Post.findByIdAndUpdate(comment.postId, {
+            $pull: { comments: commentId }
+        });
+
+        return res.status(200).json({ 
+            success: true, 
+            message: "Comment deleted successfully" 
+        });
+
     } catch (err) {
-        console.log("Error in Delete Comment", err)
+        console.error("Error in deleteComment:", err);
+        return res.status(500).json({ success: false, message: "Internal Server Error while deleting comment" });
     }
 }
 export { deleteComment, getCommentsByPost, addComment }

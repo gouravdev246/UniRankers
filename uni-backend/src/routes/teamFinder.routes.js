@@ -5,7 +5,7 @@ import {
     applyToTeam, 
     manageApplication 
 } from '../controllers/teamFinder.controller.js';
-import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { authenticate } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
@@ -13,7 +13,7 @@ const router = express.Router();
 router.get('/proposals', getAllProposals);
 
 // Protected routes (Require login)
-router.use(authMiddleware);
+router.use(authenticate);
 
 router.post('/create-proposal', createProposal);
 router.post('/apply', applyToTeam);

@@ -1,8 +1,44 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env from project root (two levels up from src/config)
+dotenv.config({ path: path.join(__dirname, '../../.env') });
+
+// Required environment variables
+const requiredEnv = [
+    'MONGODB_URI',
+    'JWT_SECRET',
+    'CLOUDINARY_CLOUD_NAME',
+    'CLOUDINARY_API_KEY',
+    'CLOUDINARY_API_SECRET'
+];
+
+// Check for missing required variables
+requiredEnv.forEach((key) => {
+    if (!process.env[key]) {
+        console.warn(`[WARNING]: Environment variable ${key} is missing.`);
+    }
+});
 
 export const ENV = {
     PORT: process.env.PORT || 5001,
+    NODE_ENV: process.env.NODE_ENV || 'development',
     MONGODB_URI: process.env.MONGODB_URI,
-    JWT_SECRET: process.env.JWT_SECRET
+    JWT_SECRET: process.env.JWT_SECRET,
+    
+    // Google Auth
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    
+    // Email (OTP)
+    EMAIL_USER: process.env.EMAIL_USER,
+    EMAIL_PASS: process.env.EMAIL_PASS,
+    
+    // Cloudinary
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 };

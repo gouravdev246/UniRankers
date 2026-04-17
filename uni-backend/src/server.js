@@ -1,9 +1,9 @@
-import 'dotenv/config';
+import { ENV } from './config/env.js';
 import app from './app.js';
 import connectDB from './config/db.js';
 
 connectDB();
 
-app.listen(5001, () => {
-    console.log('Server Start : http://localhost:5001');
+app.listen(ENV.PORT, () => {
+    console.log(`Server Start : http://localhost:${ENV.PORT}`);
 });

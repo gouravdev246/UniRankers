@@ -17,12 +17,21 @@ const getLeaderboard = async (req, res) => {
 
 
         // Query: Filter first, then Sort by rankingScore
-        const users = await User.find(filter, "name profileimage university year rankingScore postCount")
+        const users = await User.find(filter, "name profileimage university year rankingScore rankByYear rankOverall postCount")
             .sort({ rankingScore: -1 }) // Sort by highest score first
             .skip(skip)
             .limit(limit);
 
         const totalUsers = await User.countDocuments(filter);
+
+        // Map data to include a generic "rank" field for the frontend
+        const rankedData = users.map(user => {
+            const userObj = user.toObject();
+            // If filtering by year, show their year-rank as their position
+            // Otherwise show overall platform rank
+            userObj.rank = year ? user.rankByYear : user.rankOverall;
+            return userObj;
+        });
 
         res.status(200).json({
             success: true,
@@ -30,19 +39,19 @@ const getLeaderboard = async (req, res) => {
             count: users.length,
             totalPages: Math.ceil(totalUsers / limit),
             currentPage: page,
-            data: users
+            data: rankedData
         });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
 };
 const getUserRank = async (req, res) => {
-    const id = req.params.id;
-    if (!id) {
+    const { userId } = req.params;
+    if (!userId) {
         return res.status(401).json({ message: "No id provided, access denied" });
     }
 
-    const user = await User.findOne(id).select('rankingScore rankByYear rankOverall')
+    const user = await User.findById(userId).select('rankingScore rankByYear rankOverall')
     if(!user){
         return res.status(401).json({message: "User not found"})
 

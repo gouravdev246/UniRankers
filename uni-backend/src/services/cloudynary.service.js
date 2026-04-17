@@ -1,10 +1,11 @@
 import { v2 as cloudinary } from 'cloudinary'
 import fs from 'fs'
+import { ENV } from '../config/env.js'
 
 cloudinary.config({ 
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-  api_key: process.env.CLOUDINARY_API_KEY, 
-  api_secret: process.env.CLOUDINARY_API_SECRET
+  cloud_name: ENV.CLOUDINARY_CLOUD_NAME, 
+  api_key: ENV.CLOUDINARY_API_KEY, 
+  api_secret: ENV.CLOUDINARY_API_SECRET
 });
 
 const uploadOnCloudinary = async (localFilePath) =>{
@@ -15,11 +16,21 @@ const uploadOnCloudinary = async (localFilePath) =>{
             resource_type : "auto",
             allowed_formats: ["jpg", "png", "jpeg", "webp", "heic", "heif"],
         })
-        console.log("File Upload Successfull")
+        
+        // Remove locally saved temp file after successful upload
+        if (fs.existsSync(localFilePath)) {
+            fs.unlinkSync(localFilePath)
+        }
+        
+        console.log("File Upload Successful and local file cleaned up");
         return result
     } catch(error){
-        fs.unlinkSync(localFilePath) //remove local save temp file
-        return null ;
+        console.error("Cloudinary Upload Error:", error);
+        // Remove local file if upload failed
+        if (fs.existsSync(localFilePath)) {
+            fs.unlinkSync(localFilePath)
+        }
+        return null;
     }
 }
 

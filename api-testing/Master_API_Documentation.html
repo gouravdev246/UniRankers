@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniRankers | Master API Documentation</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --accent: #f59e0b;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --sidebar-width: 280px;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.98);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-group {
+            margin-bottom: 2rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--text);
+            background: rgba(59, 130, 246, 0.15);
+            border-left: 3px solid var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 5rem 10% 5rem 5%;
+            max-width: 1400px;
+        }
+
+        header {
+            margin-bottom: 5rem;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to bottom right, #fff, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 4rem 0 2rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        h3 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 3rem 0 1.5rem;
+            color: #fff;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Endpoint Block */
+        .endpoint {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            padding: 2.5rem;
+            margin-bottom: 4rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .method {
+            padding: 0.4rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .get {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .post {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .put {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .url {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            margin-right: 0.5rem;
+        }
+
+        .tag.auth {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .param-table th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .param-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .param-name {
+            color: var(--primary);
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--error);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* JSON Display */
+        .code-title {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        pre {
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            margin: 0.5rem 0 2rem;
+            border: 1px solid var(--border);
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        /* Logic Boxes */
+        .logic-box {
+            background: rgba(59, 130, 246, 0.03);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 0 1rem 1rem 0;
+            margin: 2rem 0;
+        }
+
+        .logic-box h4 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.3rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .s200 {
+            background: #10b981;
+            color: white;
+        }
+
+        .s201 {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .s400 {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .s500 {
+            background: #ef4444;
+            color: white;
+        }
+
+        .planned-badge {
+            background: #6366f1;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.3rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+        }
+
+        @media print {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 0;
+            }
+
+            .endpoint {
+                break-inside: avoid;
+                border: 1px solid #ddd;
+                box-shadow: none;
+                background: #fff;
+            }
+
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            h1,
+            h2,
+            h3,
+            .url {
+                color: #000;
+                background: none;
+                -webkit-text-fill-color: initial;
+            }
+
+            pre {
+                background: #f8f8f8;
+                border: 1px solid #eee;
+            }
+
+            code {
+                color: #333;
+            }
+
+            .param-table th {
+                background: #eee;
+                color: #000;
+            }
+
+            .param-table td {
+                border-color: #eee;
+                color: #333;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main {
+                padding: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">🚀 UniRankers</div>
+
+            <div class="nav-group">
+                <div class="nav-title">Project Guide</div>
+                <a href="#overview" class="nav-link">System Overview</a>
+                <a href="#models" class="nav-link">Database Schema</a>
+                <a href="#scoring" class="nav-link">Scoring Algorithm</a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-title">API Reference</div>
+                <a href="#auth" class="nav-link">Authentication</a>
+                <a href="#users" class="nav-link">Users & Profiles</a>
+                <a href="#posts" class="nav-link">Posts & Feed</a>
+                <a href="#rankings" class="nav-link">Leaderboard</a>
+                <a href="#social" class="nav-link">Likes & Comments</a>
+                <a href="#teamfinder" class="nav-link">Team Finder</a>
+                <a href="#notifications" class="nav-link">Notifications</a>
+                <a href="#other" class="nav-link">Other Features</a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <section id="overview">
+                <header>
+                    <h1>Master API Reference</h1>
+                    <p>The UniRankers platform API provides a secure, high-performance interface for tracking academic
+                        prestiege, social engagement, and team collaboration across the university ecosystem.</p>
+                </header>
+
+                <div class="endpoint" style="border-color: var(--primary);">
+                    <h3>Global Configuration</h3>
+                    <p><strong>Base URL:</strong> <code>http://localhost:5001/api/v1</code></p>
+                    <p><strong>Version:</strong> v1.0.0 (Latest Stable)</p>
+                    <p><strong>Authenticity:</strong> All protected routes require a <code>token</code> cookie or
+                        <code>Authorization: Bearer <token></code> header.</p>
+                </div>
+            </section>
+
+            <section id="models">
+                <h2>Database Schema</h2>
+                <p>The underlying data structures designed in MongoDB via Mongoose.</p>
+
+                <div class="endpoint">
+                    <h3>User Model</h3>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">name</span></td>
+                                <td>String</td>
+                                <td>Required, Trimmed</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">email</span></td>
+                                <td>String</td>
+                                <td>Unique, Indexed</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">role</span></td>
+                                <td>Enum</td>
+                                <td>student, admin, mentor, teacher</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">cgpa</span></td>
+                                <td>Number</td>
+                                <td>0.0 - 10.0, Default: 0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">rankingScore</span></td>
+                                <td>Number</td>
+                                <td>Indexed, Default: 0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">postCount</span></td>
+                                <td>Number</td>
+                                <td>Auto-calculated</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:2rem;">Post Model</h3>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">description</span></td>
+                                <td>String</td>
+                                <td>Required</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">category</span></td>
+                                <td>String</td>
+                                <td>post, hackathon, project, etc.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">image</span></td>
+                                <td>Array</td>
+                                <td>Max 5 URLs</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">author</span></td>
+                                <td>ObjectId</td>
+                                <td>Ref: User</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:2rem;">Notification Model</h3>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">recipient</span></td>
+                                <td>ObjectId</td>
+                                <td>User who receives alert</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">type</span></td>
+                                <td>String</td>
+                                <td>like, comment, team_request, etc.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">message</span></td>
+                                <td>String</td>
+                                <td>Display message</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">read</span></td>
+                                <td>Boolean</td>
+                                <td>Default: false</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="scoring">
+                <h2>Scoring Algorithm</h2>
+                <div class="logic-box">
+                    <h4>Prestige Points Calculation</h4>
+                    <p>Calculated in <code>ranking.service.js</code> using the following weights:</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Points</th>
+                                <th>Condition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Academic Excellence</td>
+                                <td>CGPA * 200</td>
+                                <td>Max 2000 points</td>
+                            </tr>
+                            <tr>
+                                <td>Competitive Coding</td>
+                                <td>+10 / solved</td>
+                                <td>LeetCode & HackerRank Problems</td>
+                            </tr>
+                            <tr>
+                                <td>Hackathons</td>
+                                <td>+150 / event</td>
+                                <td>Verified by post category</td>
+                            </tr>
+                            <tr>
+                                <td>Projects</td>
+                                <td>+100 / project</td>
+                                <td>Must be published</td>
+                            </tr>
+                            <tr>
+                                <td>Internships</td>
+                                <td>+200 / role</td>
+                                <td>Career advancement</td>
+                            </tr>
+                            <tr>
+                                <td>Content Creation</td>
+                                <td>+10 / post</td>
+                                <td>Engagement multiplier</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 0.9rem; font-style: italic;">Note: Rankings are updated in real-time upon post
+                        verification or profile updates.</p>
+                </div>
+            </section>
+
+            <section id="auth">
+                <h2>Authentication API</h2>
+
+                <!-- Register -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/register</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Creates a new user record. Requires valid OTP verification.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">name</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Full name</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">regID</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>University ID</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">email</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Valid uni email</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">otp</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>6-digit numeric</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Sample Request Body</div>
+                    <pre><code>{
+  "name": "Jane Doe",
+  "regID": "12201991",
+  "email": "jane@university.edu",
+  "password": "strongPassword123",
+  "otp": "459812",
+  "role": "student"
+}</code></pre>
+                </div>
+
+                <!-- Login -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/login</span>
+                    </div>
+                    <p>Authenticates user and sets HTTP-only cookie.</p>
+                    <div class="code-title">Request Body</div>
+                    <pre><code>{
+  "email": "jane@university.edu",
+  "password": "strongPassword123"
+}</code></pre>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "message": "User logged in successfully",
+  "user": { "id": "...", "name": "Jane", "email": "..." }
+}</code></pre>
+                </div>
+
+                <!-- OTP -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/otp</span>
+                    </div>
+                    <p>Triggers email verification flow.</p>
+                    <pre><code>{ "email": "valid@uni.edu" }</code></pre>
+                </div>
+            </section>
+
+            <section id="users">
+                <h2>Users & Profiles API</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/auth/update</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Update personal and academic information.</p>
+                    <pre><code>{
+  "department": "CSE",
+  "semester": "6",
+  "cgpa": 9.5,
+  "profileimage": "https://cloudinary.com/user123.jpg",
+  "socialprofile": "github.com/janedoe"
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="posts">
+                <h2>Posts & Feed API</h2>
+
+                <!-- Create Post -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/posts/create</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Publishes new content with media. Handled via <code>multer</code> and <code>Cloudinary</code>.
+                    </p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">description</span></td>
+                                <td>Binary/String</td>
+                                <td>Required text</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">category</span></td>
+                                <td>String</td>
+                                <td>hackathon | project | award | post</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">image</span></td>
+                                <td>File</td>
+                                <td>Multipart file array (Max 5)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Get All -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/posts/all</span>
+                    </div>
+                    <p>Paginated global feed with author populated.</p>
+                    <div class="meta"><strong>Query Params:</strong> <code>page=1</code>, <code>limit=10</code></div>
+                    <div class="code-title">Response Example</div>
+                    <pre><code>{
+  "totalItems": 45,
+  "currentPage": 1,
+  "totalPages": 5,
+  "post": [
+    {
+       "description": "Won SIH 2026!",
+       "author": { "name": "Jane", "profileimage": "..." },
+       "likes": 12,
+       "comments": [ ... ]
+    }
+  ]
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="rankings">
+                <h2>Ranking & Leaderboard API</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/rankings/leaderboard</span>
+                    </div>
+                    <p>Retrieve the competitive landscape sorted by score.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Param</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">year</span></td>
+                                <td>Number</td>
+                                <td>1, 2, 3, or 4 (Optional)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">limit</span></td>
+                                <td>Number</td>
+                                <td>Default: 20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/rankings/user/:userId</span>
+                    </div>
+                    <p>Fetch breakdown of user's current rank.</p>
+                    <pre><code>{
+  "user": {
+    "rankingScore": 2500,
+    "rankOverall": 12,
+    "rankByYear": 3
+  }
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="social">
+                <h2>Likes & Comments</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/likes/:postId/toggle</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Toggle user like on a post.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/comments/:postid</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Add a text comment. Maximum 500 characters.</p>
+                    <pre><code>{ "text": "This is amazing! How did you start?" }</code></pre>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/comments/:postid</span>
+                    </div>
+                    <p>Fetch paginated comments with author details.</p>
+                </div>
+            </section>
+
+            <section id="teamfinder">
+                <h2>Team Finder</h2>
+                <p>The Team Finder module allows users to post and browse collaborative team proposals for hackathons,
+                    projects, and other events.</p>
+
+                <!-- Get All -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/team-finder/proposals</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Browse all available team proposals with author and member details.</p>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "allproposals": [
+    {
+      "author": { "name": "John Doe", "profileimage": "..." },
+      "title": "Need Backend Developers for SIH",
+      "eventName": "Smart India Hackathon",
+      "skillsNeeded": ["Node.js", "MongoDB"],
+      "teamSize": 4,
+      "currentMembers": [...],
+      "status": "open",
+      "deadline": "2026-05-15T00:00:00.000Z"
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- Create Proposal -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/team-finder/create-proposal</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Post a new team formation request.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">title</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Headline of the proposal</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">description</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Detailed project description</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">eventname</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Target event name</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">skillsneeded</span></td>
+                                <td>Array</td>
+                                <td><span class="required">YES</span></td>
+                                <td>List of skills required</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">teamsize</span></td>
+                                <td>Number</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Expected total members</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">deadline</span></td>
+                                <td>Date</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Application cut-off date</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Sample Request Body</div>
+                    <pre><code>{
+  "title": "Need Backend Developers for SIH",
+  "description": "Looking for Node.js experts",
+  "eventname": "Smart India Hackathon 2026",
+  "skillsneeded": ["Node.js", "MongoDB"],
+  "teamsize": 4,
+  "deadline": "2026-05-15"
+}</code></pre>
+                </div>
+
+                <!-- Apply -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/team-finder/apply</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Request to join an existing team proposal.</p>
+                    <div class="code-title">Request Body</div>
+                    <pre><code>{
+  "proposalId": "65f...",
+  "message": "I am proficient in Node.js and would love to join."
+}</code></pre>
+                    <div class="code-title">Success Response <span class="status-pill s201">201 Created</span></div>
+                    <pre><code>{
+  "success": true,
+  "message": "Application sent successfully",
+  "application": { ... }
+}</code></pre>
+                </div>
+
+                <!-- Manage -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/team-finder/manage-application</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Accept or reject an application. Only the <strong>author</strong> of the proposal can call this
+                        endpoint.</p>
+                    <div class="logic-box">
+                        <h4>Auto-Fill Logic</h4>
+                        <p>When an application is marked as <code>accepted</code>, the applicant is automatically added
+                            to the team's <code>currentMembers</code> list. If the <code>teamSize</code> is reached, the
+                            proposal status automatically flips to <code>closed</code>.</p>
+                    </div>
+                    <div class="code-title">Request Body</div>
+                    <pre><code>{
+  "applicationId": "65g...",
+  "status": "accepted" 
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="notifications">
+                <h2>Notifications API</h2>
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/notifications</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Retrieve a paginated list of alerts for the user.</p>
+                    <div class="code-title">Success Response</div>
+                    <pre><code>{
+  "success": true,
+  "notifications": [{ "message": "Alice liked your post", "read": false, ... }]
+}</code></pre>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/notifications/unread-count</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Get the number of unread alerts for the notification badge.</p>
+                </div>
+
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method patch">PATCH</span>
+                        <span class="url">/notifications/mark-as-read</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Mark an individual notification as read or all notifications if no ID is provided.</p>
+                    <div class="code-title">Request Body (Optional)</div>
+                    <pre><code>{ "notificationId": "..." }</code></pre>
+                </div>
+            </section>
+
+            <section id="other">
+                <h2>Other Features <small class="planned-badge">Planned</small></h2>
+                <div class="endpoint">
+                    <h3>Mentorship System</h3>
+                    <p>Connect with industry-verified mentors for career advice.</p>
+                    <p><strong>Proposed URL:</strong> <code>/api/v1/mentorship/apply</code></p>
+                </div>
+                <div class="endpoint">
+                    <h3>Supporter Badges</h3>
+                    <p>Visual badges (Bronze, Silver, Gold, Platinum) awarded to platform contributors.</p>
+                </div>
+            </section>
+
+            <footer>
+                <p>&copy; 2026 UniRankers Backend Core. All documentation generated dynamically.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Track intersection for nav highlighting
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('section').forEach(section => observer.observe(section));
+    </script>
+</body>
+
+</html>
