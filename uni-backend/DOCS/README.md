@@ -8,13 +8,12 @@ The API is versioned and currently at `v1`.
 
 ## Documentation Sections
 
-1.  **[Authentication](Authentication.md)**: User registration, login, token management, and password recovery.
-2.  **[Users & Profiles](Users.md)**: Manage user information and public profiles.
-3.  **[Posts](Posts.md)**: Content creation, retrieval, and feed management.
-4.  **[Rankings & Leaderboard](Rankings.md)**: Scoring system, leaderboard retrieval, and rank calculation.
-5.  **[Social Features](Social.md)**: Likes, comments, and interactions.
-6.  **[Team Finder](TeamFinder.md)**: Collaboration and team formation proposals.
-7.  **[Mentorship/Supporters](Other.md)**: Mentorship system and supporter badges.
+## Documentation
+All backend API details are now consolidated into a single document:
+
+- **[Master API Documentation](Master_API_Documentation.md)**: Comprehensive reference for all endpoints, models, and technical specifications.
+
+---
 
 ---
 
