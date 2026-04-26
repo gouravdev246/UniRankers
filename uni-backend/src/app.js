@@ -14,8 +14,10 @@ import rankingRoutes from './routes/ranking.routes.js';
 import teamFinderRoutes from './routes/teamFinder.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import mentorshipRoutes from './routes/mentorship.routes.js';
+import socialRoutes from './routes/social.routes.js';
 
 const app = express();
+
 
 // Middlewares
 app.use(express.json());
@@ -36,6 +38,8 @@ app.use('/api/v1/rankings', rankingRoutes);
 app.use('/api/v1/team-finder', teamFinderRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/mentorship', mentorshipRoutes);
+app.use('/api/v1/social', socialRoutes);
+
 // app.use('/api/v1/supporter', supporterRoutes);
 // app.use('/api/v1/admin', adminRoutes);
 
