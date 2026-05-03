@@ -1,0 +1,455 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import axios from "axios";
+import s from "./MainFeed.module.css";
+
+/* ═══════════════════════════════════════════
+   HELPER — relative time
+   ═══════════════════════════════════════════ */
+function timeAgo(date) {
+  const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+/* ═══════════════════════════════════════════
+   LEFT SIDEBAR
+   ═══════════════════════════════════════════ */
+function LeftSidebar() {
+  const navItems = [
+    { icon: "🏠", label: "Feed", active: true },
+    { icon: "👥", label: "Following" },
+    { icon: "🧭", label: "Discover" },
+    { icon: "🔖", label: "Saved Posts" },
+    { icon: "⚡", label: "My Activity" },
+  ];
+
+  const groups = [
+    { icon: "🤖", label: "AI/ML Enthusiasts", members: "1.2K", bg: "#EFF6FF" },
+    { icon: "💻", label: "Web Developers", members: "892", bg: "#F0FDF4" },
+    { icon: "🏆", label: "LPU Hackathon Club", members: "634", bg: "#FFF7ED" },
+    { icon: "📊", label: "DSA Learners", members: "1.1K", bg: "#FDF4FF" },
+  ];
+
+  return (
+    <aside className={s.sidebar}>
+      {/* Nav */}
+      <div className={s.sidebarCard}>
+        <nav className={s.sidebarNav}>
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              className={`${s.navLink} ${item.active ? s.active : ""}`}
+            >
+              <span className={s.navIcon}>{item.icon}</span>
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Groups */}
+      <div className={s.sidebarCard}>
+        <div className={s.groupsHeader}>
+          <span className={s.groupsTitle}>My Groups</span>
+          <button className={s.groupsAddBtn}>+</button>
+        </div>
+        {groups.map((g) => (
+          <div key={g.label} className={s.groupItem}>
+            <div className={s.groupAvatar} style={{ background: g.bg }}>
+              {g.icon}
+            </div>
+            <div>
+              <div className={s.groupName}>{g.label}</div>
+              <div className={s.groupMembers}>{g.members} members</div>
+            </div>
+          </div>
+        ))}
+
+        <button className={s.createPostBtn}>+ Create Post</button>
+      </div>
+
+      {/* Profile completion */}
+      <div className={s.profileCard}>
+        <div className={s.profileTitle}>Complete Your Profile</div>
+        <div className={s.profileSub}>
+          Add your skills and achievements to get better connections.
+        </div>
+        <div className={s.progressBar}>
+          <div className={s.progressFill} style={{ width: "75%" }} />
+        </div>
+        <div className={s.progressLabel}>75%</div>
+        <button className={s.completeBtn}>Complete Now</button>
+      </div>
+    </aside>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   RIGHT SIDEBAR
+   ═══════════════════════════════════════════ */
+function RightSidebar() {
+  const trending = [
+    { name: "AI Hackathon 2024", posts: "1,245 posts" },
+    { name: "LeetCode Challenge", posts: "892 posts" },
+    { name: "Project Showcase", posts: "745 posts" },
+    { name: "Placement Prep", posts: "623 posts" },
+    { name: "Open Source", posts: "512 posts" },
+  ];
+
+  const suggested = [
+    { name: "Priya Sharma", meta: "Year 3 • CSE" },
+    { name: "Rohit Singh", meta: "Year 2 • IT" },
+    { name: "Neha Gupta", meta: "Year 3 • ECE" },
+  ];
+
+  const events = [
+    {
+      day: "25",
+      month: "MAY",
+      name: "LPU AI Hackathon 2024",
+      meta: "25 May – 27 May • Online",
+      going: 356,
+    },
+    {
+      day: "05",
+      month: "JUN",
+      name: "Tech Talk: Future of AI",
+      meta: "5 June • 4:00 PM • LPU Auditorium",
+      going: 189,
+    },
+  ];
+
+  const rankColors = ["rank1", "rank2", "rank3"];
+
+  return (
+    <aside className={s.rightSidebar}>
+      {/* Trending */}
+      <div className={s.rightCard}>
+        <div className={s.rightHeader}>
+          <span className={s.rightTitle}>Trending This Week 🔥</span>
+          <button className={s.viewAllBtn}>View All</button>
+        </div>
+        {trending.map((t, i) => (
+          <div key={t.name} className={s.trendingItem}>
+            <div
+              className={`${s.trendRank} ${
+                s[rankColors[i]] || s.rankDefault
+              }`}
+            >
+              {i + 1}
+            </div>
+            <div>
+              <div className={s.trendName}>{t.name}</div>
+              <div className={s.trendPosts}>{t.posts}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Suggested */}
+      <div className={s.rightCard}>
+        <div className={s.rightHeader}>
+          <span className={s.rightTitle}>Suggested for You</span>
+          <button className={s.viewAllBtn}>View All</button>
+        </div>
+        {suggested.map((u) => (
+          <div key={u.name} className={s.suggestedItem}>
+            <div className={s.suggestedAvatar} />
+            <div className={s.suggestedInfo}>
+              <div className={s.suggestedName}>{u.name}</div>
+              <div className={s.suggestedMeta}>{u.meta}</div>
+            </div>
+            <button className={s.followBtn}>Follow</button>
+          </div>
+        ))}
+      </div>
+
+      {/* Events */}
+      <div className={s.rightCard}>
+        <div className={s.rightHeader}>
+          <span className={s.rightTitle}>Upcoming Events</span>
+          <button className={s.viewAllBtn}>View All</button>
+        </div>
+        {events.map((e) => (
+          <div key={e.name} className={s.eventItem}>
+            <div className={s.eventDate}>
+              <div className={s.eventDay}>{e.day}</div>
+              <div className={s.eventMonth}>{e.month}</div>
+            </div>
+            <div>
+              <div className={s.eventName}>{e.name}</div>
+              <div className={s.eventMeta}>{e.meta}</div>
+              <div className={s.eventGoing}>
+                <span className={s.goingAvatars}>
+                  {[...Array(4)].map((_, i) => (
+                    <span
+                      key={i}
+                      className={s.goingAvatar}
+                      style={{
+                        background: ["#14B8A6", "#F59E0B", "#8B5CF6", "#EF4444"][i],
+                      }}
+                    />
+                  ))}
+                </span>
+                +{e.going} going
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   POST CARD
+   ═══════════════════════════════════════════ */
+function PostCard({ post }) {
+  const author = post.author || {};
+  const authorName = author.name || "Unknown User";
+  const authorImg = author.profileimage;
+  const likeCount = post.likes?.length || 0;
+  const commentCount = post.comments?.length || 0;
+  const category = post.category || "post";
+
+  /* Extract hashtags from description */
+  const hashtags = post.description?.match(/#\w+/g) || [];
+  /* Clean description (remove hashtags for display if desired) */
+  const cleanDesc = post.description || "";
+
+  /* Image grid class */
+  const imgCount = post.image?.length || 0;
+  const imgClass =
+    imgCount === 1 ? s.single : imgCount === 2 ? s.double : s.multi;
+
+  return (
+    <article className={s.postCard}>
+      {/* Header */}
+      <div className={s.postHeader}>
+        <div className={s.postAuthorRow}>
+          <div className={s.postAvatar}>
+            {authorImg && (
+              <img src={authorImg} alt={authorName} loading="lazy" />
+            )}
+          </div>
+          <div>
+            <div className={s.postAuthorName}>
+              {authorName}
+              <span className={s.verifiedBadge}>✓</span>
+            </div>
+            <div className={s.postMeta}>
+              {category !== "post" && (
+                <span style={{ textTransform: "capitalize" }}>
+                  {category} •{" "}
+                </span>
+              )}
+              {timeAgo(post.createdAt)} • 🌐 Public
+            </div>
+          </div>
+        </div>
+        <button className={s.postMenuBtn} aria-label="Post options">
+          •••
+        </button>
+      </div>
+
+      {/* Body */}
+      <div className={s.postBody}>
+        <p className={s.postText}>{cleanDesc}</p>
+        {hashtags.length > 0 && (
+          <div className={s.postTags}>
+            {hashtags.map((tag) => (
+              <span key={tag} className={s.postTag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Images */}
+      {imgCount > 0 && (
+        <div className={`${s.postImages} ${imgClass}`}>
+          {post.image.slice(0, 4).map((url, i) => (
+            <img
+              key={i}
+              src={url}
+              alt={`Post image ${i + 1}`}
+              className={s.postImage}
+              loading="lazy"
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className={s.postFooter}>
+        <div className={s.postActions}>
+          <button className={s.actionBtn}>
+            <span className={s.actionIcon}>❤️</span>
+            {likeCount}
+          </button>
+          <button className={s.actionBtn}>
+            <span className={s.actionIcon}>💬</span>
+            {commentCount}
+          </button>
+          <button className={s.actionBtn}>
+            <span className={s.actionIcon}>🔁</span>
+            Share
+          </button>
+        </div>
+        <button className={s.bookmarkBtn} aria-label="Bookmark">
+          🔖
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   CREATE POST BOX
+   ═══════════════════════════════════════════ */
+function CreatePostBox() {
+  return (
+    <div className={s.createBox}>
+      <div className={s.createTop}>
+        <div className={s.createAvatar} />
+        <div className={s.createInput}>What&apos;s on your mind, Aman?</div>
+      </div>
+      <div className={s.createActions}>
+        <div className={s.createTags}>
+          <button className={s.createTag}>
+            <span className={s.createTagIcon}>🖼️</span> Photo
+          </button>
+          <button className={s.createTag}>
+            <span className={s.createTagIcon}>🏆</span> Achievement
+          </button>
+          <button className={s.createTag}>
+            <span className={s.createTagIcon}>📊</span> Poll
+          </button>
+          <button className={s.createTag}>
+            <span className={s.createTagIcon}>📅</span> Event
+          </button>
+        </div>
+        <button className={s.postBtn}>Post</button>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   MAIN FEED (default export)
+   ═══════════════════════════════════════════ */
+export default function MainFeed() {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [activeTab, setActiveTab] = useState("For You");
+  const limit = 10;
+
+  const fetchPosts = useCallback(async (pageNum) => {
+    try {
+      setLoading(true);
+      const { data } = await axios.get(
+        `/api/v1/posts/all?page=${pageNum}&limit=${limit}`
+      );
+      if (pageNum === 1) {
+        setPosts(data.post || []);
+      } else {
+        setPosts((prev) => [...prev, ...(data.post || [])]);
+      }
+      setTotalPages(data.totalPages || 1);
+    } catch (err) {
+      console.error("Failed to fetch posts:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [limit]);
+
+  useEffect(() => {
+    fetchPosts(page);
+  }, [page, fetchPosts]);
+
+  const loadMore = () => {
+    if (page < totalPages) setPage((p) => p + 1);
+  };
+
+  const tabs = ["For You", "Following", "LPU Community", "Groups"];
+
+  return (
+    <div className={s.feedPage}>
+      <div className={s.feedGrid}>
+        {/* Left */}
+        <LeftSidebar />
+
+        {/* Center */}
+        <main>
+          <CreatePostBox />
+
+          {/* Tabs */}
+          <div className={s.feedTabs}>
+            <div className={s.tabList}>
+              {tabs.map((t) => (
+                <button
+                  key={t}
+                  className={`${s.tab} ${activeTab === t ? s.active : ""}`}
+                  onClick={() => setActiveTab(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <button className={s.sortBtn}>Sort by: Latest ▾</button>
+          </div>
+
+          {/* Posts */}
+          {loading && posts.length === 0 ? (
+            <div className={s.loadingState}>
+              <div className={s.spinner} />
+              Loading posts...
+            </div>
+          ) : posts.length === 0 ? (
+            <div className={s.emptyState}>
+              <div className={s.emptyIcon}>📭</div>
+              <div className={s.emptyTitle}>No posts yet</div>
+              <div className={s.emptyText}>
+                Be the first to share something!
+              </div>
+            </div>
+          ) : (
+            <>
+              {posts.map((post) => (
+                <PostCard key={post._id} post={post} />
+              ))}
+              {page < totalPages && (
+                <div className={s.loadMore}>
+                  <button
+                    className={s.loadMoreBtn}
+                    onClick={loadMore}
+                    disabled={loading}
+                  >
+                    {loading ? "Loading..." : "Load More"}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+
+        {/* Right */}
+        <RightSidebar />
+      </div>
+    </div>
+  );
+}
