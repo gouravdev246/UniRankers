@@ -197,4 +197,20 @@ const editPost = async (req, res) => {
     }
 }
 
-export { createPost, getAllPost, getUserPosts, deletePost, editPost }
+const getPostById = async (req, res) => {
+    try {
+        const { postId } = req.params;
+
+        const post = await Post.findById(postId).populate("author", "name profileimage");
+
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        res.status(200).json({ success: true, data: post });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Invalid Post ID" });
+    }
+};
+
+export { createPost, getAllPost, getUserPosts, deletePost, editPost , getPostById }

@@ -1,5 +1,5 @@
 import express from 'express';
-import { createPost, getAllPost, getUserPosts , deletePost  ,editPost} from '../controllers/post.controller.js';
+import { createPost, getAllPost, getUserPosts , deletePost  ,editPost , getPostById} from '../controllers/post.controller.js';
 import { upload } from '../middlewares/upload.middleware.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import {deletePostAuthMiddleware} from  "../middlewares/role.middleware.js"
@@ -18,6 +18,7 @@ router.get('/user/:id', getUserPosts);
 router.post('/create', authenticate, upload.array('image', 5), createPost);
 router.delete('/posts/:id', deletePostAuthMiddleware, deletePost);
 router.put('/updatepost/:id' , deletePostAuthMiddleware , editPost ) ;
+router.get("/:postId", getPostById);
 
 
 export default router;
