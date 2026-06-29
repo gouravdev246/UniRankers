@@ -15,7 +15,7 @@ router.get('/user/:id', getUserPosts);
 // 1. authenticate (Verify user is logged in)
 // 2. upload.array('image', 5) (Process local file storage via multer)
 // 3. createPost (Controller handles Cloudinary upload and DB entry)
-router.post('/create', authenticate, upload.array('image', 5), createPost);
+router.post('/create',authenticate ,  upload.array('image', 5), createPost);
 router.delete('/posts/:id', deletePostAuthMiddleware, deletePost);
 router.put('/updatepost/:id' , deletePostAuthMiddleware , editPost ) ;
 router.get("/:postId", getPostById);

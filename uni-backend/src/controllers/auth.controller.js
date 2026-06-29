@@ -23,12 +23,12 @@ export const registerUser = async (req, res) => {
             });
         }
         const hashedPassword = await bcrypt.hash(password, 10);
-        const otpData = await OTP.findOne({ email, otp });
-        if (!otpData) {
-            return res.status(400).json({
-                message: "Invalid OTP"
-            });
-        }
+        // const otpData = await OTP.findOne({ email, otp });
+        // if (!otpData) {
+        //     return res.status(400).json({
+        //         message: "Invalid OTP"
+        //     });
+        // }
 
         const newUser = await User.create({
             name,

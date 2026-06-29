@@ -13,7 +13,7 @@ import User from '../models/User.js';
 
 const authenticate = async (req, res, next) => {
     try {
-        const token = req.cookies.token;
+        const token = req.cookies.token ;
 
         if (!token) {
             return res.status(401).json({ message: "No token provided, access denied" });

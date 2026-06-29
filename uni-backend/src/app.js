@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 // Redundant dotenv config removed, now managed in src/config/env.js
-
+import limiter from './middlewares/rateLimit.middleware.js';
 // Import Routes
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -26,7 +26,7 @@ app.use(cors({
     origin: '*',
     credentials: true
 }));
-
+app.use(limiter)
 // Route Middlewares
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
