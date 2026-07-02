@@ -23,6 +23,14 @@ const MentorshipSchema = new mongoose.Schema({
     },
     notes: {
         type: String
+    },
+    dateTime: {
+        type: Date,
+        required: true
+    },
+    rating: {
+        type: Number,
+        
     }
 }, {
     timestamps: true
