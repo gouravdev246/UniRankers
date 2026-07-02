@@ -8,20 +8,20 @@ const MentorSchema = new mongoose.Schema({
     },
     expertise: {
         type: [String],
-        required: true
+        default: [],
     },
     yearsOfExperience: {
         type: Number,
-        required: true
+        default: 0,
     },
     languagesSpoken: {
         type: [String],
-        required: true
+        default : "English"
     },
     modeOfMentorship: {
         type: [String],
         enum: ["Online", "Offline"],
-        required: true
+        default : "Online"
     },
     availability: [{
         type: String,
@@ -33,11 +33,11 @@ const MentorSchema = new mongoose.Schema({
     },
     socialLinks: [{
         type: String,
-        required: true
+       
     }],
     bio: {
         type: String,
-        required: true
+        
     },
     price : {
         type: Number,
@@ -46,9 +46,14 @@ const MentorSchema = new mongoose.Schema({
     ratings : [{
         type: Number,
         
+    }] ,
+    mentorStudents : [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        
     }],
     
 })
 
-const Mentor = mongoose.model('MentorInfo', MentorSchema)
-export default Mentor;
+const MentorInfo = mongoose.model('MentorInfo', MentorSchema)
+export default MentorInfo;

@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer';
 import { ENV } from '../config/env.js';
 import User from '../models/User.js';
 import OTP from '../models/OTP.js';
+import Mentor from '../models/MentorInfo.js';
 
 const client = new OAuth2Client(ENV.GOOGLE_CLIENT_ID);
 
@@ -30,6 +31,7 @@ export const registerUser = async (req, res) => {
         //     });
         // }
 
+
         const newUser = await User.create({
             name,
             regID,
@@ -49,6 +51,13 @@ export const registerUser = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000,
             partitioned: true
         });
+        
+        if(role == "mentor"){
+            const newMentor = await Mentor.create({
+                userId: newUser._id,
+                
+            })
+        }
         return res.status(201).json({
             message: "User registered successfully",
             user: newUser

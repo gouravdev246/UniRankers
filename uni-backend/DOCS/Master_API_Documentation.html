@@ -434,6 +434,7 @@
                 <a href="#social" class="nav-link">Likes & Comments</a>
                 <a href="#teamfinder" class="nav-link">Team Finder</a>
                 <a href="#notifications" class="nav-link">Notifications</a>
+                <a href="#mentorship" class="nav-link">Mentorship</a>
                 <a href="#other" class="nav-link">Other Features</a>
             </div>
         </aside>
@@ -565,6 +566,122 @@
                                 <td><span class="param-name">read</span></td>
                                 <td>Boolean</td>
                                 <td>Default: false</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:2rem;">MentorInfo Model</h3>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">userId</span></td>
+                                <td>ObjectId</td>
+                                <td>Required, Ref: User (Mentor's user account)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">expertise</span></td>
+                                <td>Array[String]</td>
+                                <td>Required, areas of expertise (e.g. React, Node.js)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">yearsOfExperience</span></td>
+                                <td>Number</td>
+                                <td>Required</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">languagesSpoken</span></td>
+                                <td>Array[String]</td>
+                                <td>Required, e.g. ["English", "Hindi"]</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">modeOfMentorship</span></td>
+                                <td>Array[String]</td>
+                                <td>Required, enum: ["Online", "Offline"]</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">availability</span></td>
+                                <td>Array[String]</td>
+                                <td>Optional availability times/days</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">reasonForMentoring</span></td>
+                                <td>String</td>
+                                <td>Optional reason/motivation</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">socialLinks</span></td>
+                                <td>Array[String]</td>
+                                <td>Required, links to GitHub, LinkedIn, etc.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">bio</span></td>
+                                <td>String</td>
+                                <td>Required short bio</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">price</span></td>
+                                <td>Number</td>
+                                <td>Default: 0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">ratings</span></td>
+                                <td>Array[Number]</td>
+                                <td>List of numerical ratings</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:2rem;">Mentorship Model</h3>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">mentor</span></td>
+                                <td>ObjectId</td>
+                                <td>Required, Ref: User (The mentor)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">mentee</span></td>
+                                <td>ObjectId</td>
+                                <td>Required, Ref: User (The student/mentee)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">topic</span></td>
+                                <td>String</td>
+                                <td>Required, trimmed. Topic of the session</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">status</span></td>
+                                <td>Enum</td>
+                                <td>pending, accepted, rejected, completed. Default: pending</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">notes</span></td>
+                                <td>String</td>
+                                <td>Optional session notes</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">dateTime</span></td>
+                                <td>Date</td>
+                                <td>Required session schedule time</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">rating</span></td>
+                                <td>Number</td>
+                                <td>Optional numerical rating left for this session</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1050,13 +1167,367 @@
                 </div>
             </section>
 
+            <section id="mentorship">
+                <h2>Mentorship API</h2>
+                <p>The Mentorship module allows students to discover registered mentors, manage mentor profiles, book/complete sessions, and submit feedback ratings.</p>
+
+                <!-- Get All Mentors -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/mentorship/all-mentors</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Retrieve a list of all registered mentors and their detailed profiles.</p>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": [
+    {
+      "_id": "660a1234567890abcdef0001",
+      "userId": "660a0123456789abcdef0001",
+      "expertise": ["React", "Node.js", "System Design"],
+      "yearsOfExperience": 5,
+      "languagesSpoken": ["English", "Hindi"],
+      "modeOfMentorship": ["Online"],
+      "availability": ["Weekends 10:00 AM - 2:00 PM"],
+      "reasonForMentoring": "Passionate about helping students excel in web development.",
+      "socialLinks": ["https://linkedin.com/in/mentor1", "https://github.com/mentor1"],
+      "bio": "Senior Software Engineer with 5+ years of experience in full-stack JavaScript applications.",
+      "price": 250,
+      "ratings": [5, 4, 5]
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- Get Mentor By ID -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/mentorship/mentor/:id</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Retrieve a single mentor profile by their MentorInfo ID.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Param</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">id</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>The ID of the MentorInfo record</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": {
+    "_id": "660a1234567890abcdef0001",
+    "userId": "660a0123456789abcdef0001",
+    "expertise": ["React", "Node.js", "System Design"],
+    "yearsOfExperience": 5,
+    "languagesSpoken": ["English", "Hindi"],
+    "modeOfMentorship": ["Online"],
+    "availability": ["Weekends 10:00 AM - 2:00 PM"],
+    "reasonForMentoring": "Passionate about helping students excel in web development.",
+    "socialLinks": ["https://linkedin.com/in/mentor1", "https://github.com/mentor1"],
+    "bio": "Senior Software Engineer with 5+ years of experience in full-stack JavaScript applications.",
+    "price": 250,
+    "ratings": [5, 4, 5]
+  }
+}</code></pre>
+                </div>
+
+                <!-- Get Mentor Dashboard -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="url">/mentorship/mentor-dashboard</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Fetch all mentorship bookings where the logged-in user is the mentor. Populates mentee details.</p>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": [
+    {
+      "_id": "660b1234567890abcdef0002",
+      "mentor": "660a0123456789abcdef0001",
+      "mentee": {
+        "_id": "660b0123456789abcdef0002",
+        "name": "Jane Doe",
+        "email": "jane@university.edu"
+      },
+      "topic": "System Design & Scalability",
+      "status": "pending",
+      "dateTime": "2026-07-10T14:30:00.000Z",
+      "createdAt": "2026-07-02T15:00:00.000Z",
+      "updatedAt": "2026-07-02T15:00:00.000Z"
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- Update Mentor Profile -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method put">PUT</span>
+                        <span class="url">/mentorship/mentor-profile</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Creates or updates the mentor profile details for the authenticated user.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">expertise</span></td>
+                                <td>Array[String]</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Areas of mentoring expertise</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">yearsOfExperience</span></td>
+                                <td>Number</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Years of professional experience</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">languagesSpoken</span></td>
+                                <td>Array[String]</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Languages spoken for instruction</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">modeOfMentorship</span></td>
+                                <td>Array[String]</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Allowed values: "Online", "Offline"</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">socialLinks</span></td>
+                                <td>Array[String]</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Professional profile URLs</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">bio</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Short description profile bio</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">price</span></td>
+                                <td>Number</td>
+                                <td>NO</td>
+                                <td>Hourly rate (Default: 0)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Sample Request Body</div>
+                    <pre><code>{
+  "expertise": ["React", "Node.js", "System Design"],
+  "yearsOfExperience": 5,
+  "languagesSpoken": ["English", "Hindi"],
+  "modeOfMentorship": ["Online"],
+  "availability": ["Weekends 10:00 AM - 2:00 PM"],
+  "reasonForMentoring": "Passionate about helping students excel in web development.",
+  "socialLinks": ["https://linkedin.com/in/mentor1", "https://github.com/mentor1"],
+  "bio": "Senior Software Engineer with 5+ years of experience in full-stack JavaScript applications.",
+  "price": 250
+}</code></pre>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": {
+    "_id": "660a1234567890abcdef0001",
+    "userId": "660a0123456789abcdef0001",
+    "expertise": ["React", "Node.js", "System Design"],
+    "yearsOfExperience": 5,
+    "languagesSpoken": ["English", "Hindi"],
+    "modeOfMentorship": ["Online"],
+    "availability": ["Weekends 10:00 AM - 2:00 PM"],
+    "reasonForMentoring": "Passionate about helping students excel in web development.",
+    "socialLinks": ["https://linkedin.com/in/mentor1", "https://github.com/mentor1"],
+    "bio": "Senior Software Engineer with 5+ years of experience in full-stack JavaScript applications.",
+    "price": 250,
+    "ratings": []
+  }
+}</code></pre>
+                </div>
+
+                <!-- Book Mentorship Session -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="url">/mentorship/mentor-booking/:id</span>
+                        <span class="tag auth">Auth Required</span>
+                    </div>
+                    <p>Book a mentorship session with a specific mentor (using their MentorInfo profile ID).</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Param / Body Field</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">:id</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>URL Parameter: MentorInfo profile ID</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">topic</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Request Body: Mentorship session topic description</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">dateTime</span></td>
+                                <td>Date</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Request Body: ISO Date/Time of the session booking</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Sample Request Body</div>
+                    <pre><code>{
+  "topic": "Career Advice and Resume Review",
+  "dateTime": "2026-07-15T10:00:00.000Z"
+}</code></pre>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": {
+    "_id": "660b1234567890abcdef0002",
+    "mentor": "660a1234567890abcdef0001",
+    "mentee": "660b0123456789abcdef0002",
+    "topic": "Career Advice and Resume Review",
+    "status": "pending",
+    "dateTime": "2026-07-15T10:00:00.000Z",
+    "createdAt": "2026-07-02T15:30:00.000Z",
+    "updatedAt": "2026-07-02T15:30:00.000Z"
+  }
+}</code></pre>
+                </div>
+
+                <!-- Submit Mentor Rating -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method put">PUT</span>
+                        <span class="url">/mentorship/mentor-rating/:id</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Add a rating score to a mentor's profile. Note that the controller processes and updates the average rating accordingly.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Param / Body Field</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">:id</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>URL Parameter: MentorInfo profile ID</td>
+                            </tr>
+                            <tr>
+                                <td><span class="param-name">rating</span></td>
+                                <td>Number</td>
+                                <td><span class="required">YES</span></td>
+                                <td>Numerical rating score (typically 1 to 5)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Sample Request Body</div>
+                    <pre><code>{
+  "rating": 5
+}</code></pre>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": {
+    "_id": "660a1234567890abcdef0001",
+    "userId": "660a0123456789abcdef0001",
+    "expertise": ["React", "Node.js"],
+    "yearsOfExperience": 5,
+    "languagesSpoken": ["English"],
+    "modeOfMentorship": ["Online"],
+    "bio": "Senior Software Engineer",
+    "price": 250,
+    "ratings": 4.8
+  }
+}</code></pre>
+                </div>
+
+                <!-- Complete Mentorship -->
+                <div class="endpoint">
+                    <div class="endpoint-header">
+                        <span class="method put">PUT</span>
+                        <span class="url">/mentorship/mentor-ship-done/:id</span>
+                        <span class="tag">Unprotected</span>
+                    </div>
+                    <p>Mark a mentorship booking status as <code>completed</code>.</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Param</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="param-name">:id</span></td>
+                                <td>String</td>
+                                <td><span class="required">YES</span></td>
+                                <td>URL Parameter: The ID of the Mentorship record</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-title">Success Response <span class="status-pill s200">200 OK</span></div>
+                    <pre><code>{
+  "success": true,
+  "data": {
+    "_id": "660b1234567890abcdef0002",
+    "mentor": "660a1234567890abcdef0001",
+    "mentee": "660b0123456789abcdef0002",
+    "topic": "Career Advice and Resume Review",
+    "status": "completed",
+    "dateTime": "2026-07-15T10:00:00.000Z",
+    "createdAt": "2026-07-02T15:30:00.000Z",
+    "updatedAt": "2026-07-02T15:35:00.000Z"
+  }
+}</code></pre>
+                </div>
+            </section>
+
             <section id="other">
                 <h2>Other Features <small class="planned-badge">Planned</small></h2>
-                <div class="endpoint">
-                    <h3>Mentorship System</h3>
-                    <p>Connect with industry-verified mentors for career advice.</p>
-                    <p><strong>Proposed URL:</strong> <code>/api/v1/mentorship/apply</code></p>
-                </div>
                 <div class="endpoint">
                     <h3>Supporter Badges</h3>
                     <p>Visual badges (Bronze, Silver, Gold, Platinum) awarded to platform contributors.</p>

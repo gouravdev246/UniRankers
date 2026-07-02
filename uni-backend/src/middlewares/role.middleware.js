@@ -25,7 +25,7 @@ const roleValidate = async (req, res, next) => {
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
-        if (user.role != 'admin' || user.role != 'mentor') {
+        if (user.role != 'admin' ) {
 
             return res.status(401).json({ message: "Mentor And Admin Can access this " })
         }

@@ -15,7 +15,7 @@ import teamFinderRoutes from './routes/teamFinder.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import mentorshipRoutes from './routes/mentorship.routes.js';
 import socialRoutes from './routes/social.routes.js';
-
+import adminRoutes from './routes/admin.routes.js'
 const app = express();
 
 
@@ -41,7 +41,7 @@ app.use('/api/v1/mentorship', mentorshipRoutes);
 app.use('/api/v1/social', socialRoutes);
 
 // app.use('/api/v1/supporter', supporterRoutes);
-// app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Health Check
 app.get('/', (req, res) => {
