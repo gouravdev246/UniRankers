@@ -8,7 +8,7 @@
 
 .profileGrid {
   display: grid;
-  grid-template-columns: 240px 1fr 310px;
+  grid-template-columns: 1fr 340px;
   gap: 28px;
   max-width: 1380px;
   margin: 0 auto;

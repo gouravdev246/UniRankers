@@ -53,6 +53,12 @@ const UserSchema = new mongoose.Schema({
     socialprofiles: [{
         type: String 
     }],
+    skills: [{
+        type: String 
+    }],
+    interests: [{
+        type: String 
+    }],
 
     // Achievement Counts (Verified by posts)
     hackathonCount: { type: Number, default: 0 },

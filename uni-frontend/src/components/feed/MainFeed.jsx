@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import s from "./MainFeed.module.css";
-
+import { border } from "@mui/system";
+import PostForm from '../post/PostForm';
 /* ═══════════════════════════════════════════
    HELPER — relative time
    ═══════════════════════════════════════════ */
@@ -25,7 +26,7 @@ function timeAgo(date) {
 /* ═══════════════════════════════════════════
    LEFT SIDEBAR
    ═══════════════════════════════════════════ */
-function LeftSidebar() {
+function LeftSidebar({ onCreatePost }) {
   const navItems = [
     { icon: "🏠", label: "Feed", active: true },
     { icon: "👥", label: "Following" },
@@ -76,7 +77,7 @@ function LeftSidebar() {
           </div>
         ))}
 
-        <button className={s.createPostBtn}>+ Create Post</button>
+        <button className={s.createPostBtn} onClick={onCreatePost}>+ Create Post</button>
       </div>
 
       {/* Profile completion */}
@@ -143,9 +144,8 @@ function RightSidebar() {
         {trending.map((t, i) => (
           <div key={t.name} className={s.trendingItem}>
             <div
-              className={`${s.trendRank} ${
-                s[rankColors[i]] || s.rankDefault
-              }`}
+              className={`${s.trendRank} ${s[rankColors[i]] || s.rankDefault
+                }`}
             >
               {i + 1}
             </div>
@@ -176,7 +176,7 @@ function RightSidebar() {
       </div>
 
       {/* Events */}
-      <div className={s.rightCard}>
+      {/* <div className={s.rightCard}>
         <div className={s.rightHeader}>
           <span className={s.rightTitle}>Upcoming Events</span>
           <button className={s.viewAllBtn}>View All</button>
@@ -207,7 +207,7 @@ function RightSidebar() {
             </div>
           </div>
         ))}
-      </div>
+      </div> */}
     </aside>
   );
 }
@@ -219,8 +219,9 @@ function PostCard({ post }) {
   const author = post.author || {};
   const authorName = author.name || "Unknown User";
   const authorImg = author.profileimage;
-  const likeCount = post.likes?.length || 0;
-  const commentCount = post.comments?.length || 0;
+  const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
+  const [commentCount, setCommentCount] = useState(post.comments?.length || 0);
+  const [comments, setComments] = useState([]);
   const category = post.category || "post";
 
   /* Extract hashtags from description */
@@ -232,6 +233,37 @@ function PostCard({ post }) {
   const imgCount = post.image?.length || 0;
   const imgClass =
     imgCount === 1 ? s.single : imgCount === 2 ? s.double : s.multi;
+  const likeToggle = async (id) => {
+    try {
+      const response = await axios.post(`/api/v1/likes/${id}/toggle`, {}, { withCredentials: true });
+      const likes = await axios.get(`/api/v1/likes/${id}`, { withCredentials: true })
+      setLikeCount(likes.data.count);
+    } catch (err) {
+      console.error("Failed to toggle like:", err);
+    }
+  }
+  const writeComment = async (id, text) => {
+    try {
+      await axios.post(`/api/v1/comments/${id}`, {
+        text: text
+      }, { withCredentials: true });
+      const comments = await axios.get(`/api/v1/comments/${id}`, { withCredentials: true });
+      setCommentCount(comments.data.count);
+    } catch (err) {
+      console.error("Failed to post comment:", err);
+    }
+  }
+  const fetchComments = async (id) => {
+    try {
+      const response = await axios.get(`/api/v1/comments/${id}`, { withCredentials: true });
+      setComments(response.data.comments);
+    } catch (err) {
+      console.error("Failed to fetch comments:", err);
+    }
+  }
+  // useEffect(()=>{
+
+  // },[])
 
   return (
     <article className={s.postCard}>
@@ -295,22 +327,58 @@ function PostCard({ post }) {
       {/* Footer */}
       <div className={s.postFooter}>
         <div className={s.postActions}>
-          <button className={s.actionBtn}>
+          <button className={s.actionBtn} onClick={() => likeToggle(post._id)}>
             <span className={s.actionIcon}>❤️</span>
             {likeCount}
           </button>
-          <button className={s.actionBtn}>
+          <button className={s.actionBtn} onClick={() => fetchComments(post._id)}>
             <span className={s.actionIcon}>💬</span>
             {commentCount}
           </button>
-          <button className={s.actionBtn}>
+          {/* <button className={s.actionBtn}>
             <span className={s.actionIcon}>🔁</span>
             Share
-          </button>
+          </button> */}
         </div>
-        <button className={s.bookmarkBtn} aria-label="Bookmark">
-          🔖
-        </button>
+
+      </div>
+      <div className={s.commentSection}>
+        <form
+          className={s.commentForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = e.target.elements.commentInput.value;
+            if (!text.trim()) return;
+            writeComment(post._id, text);
+            e.target.reset();
+          }}
+        >
+          <input
+            name="commentInput"
+            type="text"
+            placeholder="Write a comment…"
+            className={s.commentInput}
+          />
+          <button type="submit" className={s.commentSubmitBtn}>Post</button>
+        </form>
+
+        {comments.length > 0 && (
+          <div className={s.commentList}>
+            {comments.map((comment) => (
+              <div key={comment._id} className={s.commentItem}>
+                <img
+                  src={comment.author.profileimage || "https://res.cloudinary.com/dvqu5a36s/image/upload/v1771092376/samples/people/boy-snow-hoodie.jpg"}
+                  className={s.commentAvatar}
+                  alt={comment.author.name}
+                />
+                <div className={s.commentContent}>
+                  <div className={s.commentAuthor}>{comment.author.name}</div>
+                  <div className={s.commentText}>{comment.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -319,38 +387,39 @@ function PostCard({ post }) {
 /* ═══════════════════════════════════════════
    CREATE POST BOX
    ═══════════════════════════════════════════ */
-function CreatePostBox() {
-  return (
-    <div className={s.createBox}>
-      <div className={s.createTop}>
-        <div className={s.createAvatar} />
-        <div className={s.createInput}>What&apos;s on your mind, Aman?</div>
-      </div>
-      <div className={s.createActions}>
-        <div className={s.createTags}>
-          <button className={s.createTag}>
-            <span className={s.createTagIcon}>🖼️</span> Photo
-          </button>
-          <button className={s.createTag}>
-            <span className={s.createTagIcon}>🏆</span> Achievement
-          </button>
-          <button className={s.createTag}>
-            <span className={s.createTagIcon}>📊</span> Poll
-          </button>
-          <button className={s.createTag}>
-            <span className={s.createTagIcon}>📅</span> Event
-          </button>
-        </div>
-        <button className={s.postBtn}>Post</button>
-      </div>
-    </div>
-  );
-}
+// function CreatePostBox() {
+//   return (
+//     <div className={s.createBox}>
+//       <div className={s.createTop}>
+//         <div className={s.createAvatar} />
+//         <div className={s.createInput}>What&apos;s on your mind, Aman?</div>
+//       </div>
+//       <div className={s.createActions}>
+//         <div className={s.createTags}>
+//           <button className={s.createTag}>
+//             <span className={s.createTagIcon}>🖼️</span> Photo
+//           </button>
+//           <button className={s.createTag}>
+//             <span className={s.createTagIcon}>🏆</span> Achievement
+//           </button>
+//           <button className={s.createTag}>
+//             <span className={s.createTagIcon}>📊</span> Poll
+//           </button>
+//           <button className={s.createTag}>
+//             <span className={s.createTagIcon}>📅</span> Event
+//           </button>
+//         </div>
+//         <button className={s.postBtn}>Post</button>
+//       </div>
+//     </div>
+//   );
+// }
 
 /* ═══════════════════════════════════════════
    MAIN FEED (default export)
    ═══════════════════════════════════════════ */
 export default function MainFeed() {
+  const [showPostForm, setShowPostForm] = useState(false);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -385,17 +454,17 @@ export default function MainFeed() {
     if (page < totalPages) setPage((p) => p + 1);
   };
 
-  const tabs = ["For You", "Following", "LPU Community", "Groups"];
+  const tabs = ["For You", "LPU Community",];
 
   return (
     <div className={s.feedPage}>
       <div className={s.feedGrid}>
         {/* Left */}
-        <LeftSidebar />
+        <LeftSidebar onCreatePost={() => setShowPostForm(true)} />
 
         {/* Center */}
         <main>
-          <CreatePostBox />
+          {/* <CreatePostBox /> */}
 
           {/* Tabs */}
           <div className={s.feedTabs}>
@@ -450,6 +519,16 @@ export default function MainFeed() {
         {/* Right */}
         <RightSidebar />
       </div>
+
+      {showPostForm && (
+        <PostForm
+          onSuccess={() => {
+            setShowPostForm(false);
+            fetchPosts(1); // Refresh the feed to show the new post
+          }}
+          onClose={() => setShowPostForm(false)}
+        />
+      )}
     </div>
   );
 }

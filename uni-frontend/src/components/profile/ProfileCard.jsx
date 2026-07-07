@@ -33,7 +33,7 @@ export default function ProfileCard({ user, rankData }) {
       {/* Preview card */}
       <div className={s.previewCard}>
         <div className={s.previewHeader}>
-          <span className={s.previewTitle}>👁️ Profile Preview</span>
+          {/* <span className={s.previewTitle}>👁️ Profile Preview</span> */}
           <span className={s.previewHint}>This is how others see your profile.</span>
         </div>
 

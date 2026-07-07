@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { animate, createTimeline, utils } from 'animejs';
 import s from './Hero.module.css';
 
@@ -154,6 +155,18 @@ function DashboardPreview() {
    ═══════════════════════════════════════════ */
 export default function Hero() {
   const sectionRef = useRef(null);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("user");
+      if (stored) {
+        try {
+          setUser(JSON.parse(stored));
+        } catch {}
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -262,14 +275,22 @@ export default function Hero() {
           </p>
 
           <div className={s.ctaRow}>
-            <button className={s.ctaPrimary} style={{ opacity: 0 }}>
-              Get Started – It&apos;s Free
+            <Link
+              href={user ? "/feed" : "/register"}
+              className={s.ctaPrimary}
+              style={{ opacity: 0, textDecoration: "none" }}
+            >
+              {user ? "Go to Feed" : "Get Started – It's Free"}
               <span className={s.ctaArrow}>→</span>
-            </button>
-            <button className={s.ctaSecondary} style={{ opacity: 0 }}>
+            </Link>
+            <Link
+              href="/leaderboard"
+              className={s.ctaSecondary}
+              style={{ opacity: 0, textDecoration: "none" }}
+            >
               Explore Rankings
               <span className={s.ctaChart}>📊</span>
-            </button>
+            </Link>
           </div>
         </div>
 

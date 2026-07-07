@@ -141,30 +141,77 @@ export const forgetUser = async (req, res) => {
 
 export const updateUser = async (req, res) => {
     try {
-        const { name, regID, email, role, department, semester, cgpa, hostel, profileimage, socialprofile } = req.body;
+        const {
+            name,
+            regID,
+            email,
+            role,
+            department,
+            semester,
+            year,
+            cgpa,
+            hostel,
+            profileimage,
+            socialprofiles,
+            skills,
+            interests,
+            codingProfiles
+        } = req.body;
+
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(404).json({
                 message: "User not found"
             });
         }
-        user.name = name || user.name;
-        user.regID = regID || user.regID;
-        user.role = role || user.role;
-        user.department = department || user.department;
-        user.semester = semester || user.semester;
-        user.cgpa = cgpa || user.cgpa;
-        user.hostel = hostel || user.hostel;
-        user.profileimage = profileimage || user.profileimage;
-        if (socialprofile) {
-            user.socialprofiles = [...user.socialprofiles, socialprofile];
+
+        user.name = name !== undefined ? name : user.name;
+        user.regID = regID !== undefined ? regID : user.regID;
+        user.role = role !== undefined ? role : user.role;
+        user.department = department !== undefined ? department : user.department;
+        user.semester = semester !== undefined ? semester : user.semester;
+        user.year = year !== undefined ? year : user.year;
+        user.cgpa = cgpa !== undefined ? cgpa : user.cgpa;
+        user.hostel = hostel !== undefined ? hostel : user.hostel;
+        user.profileimage = profileimage !== undefined ? profileimage : user.profileimage;
+
+        if (socialprofiles !== undefined) {
+            user.socialprofiles = socialprofiles;
         }
+        if (skills !== undefined) {
+            user.skills = skills;
+        }
+        if (interests !== undefined) {
+            user.interests = interests;
+        }
+
+        if (codingProfiles !== undefined) {
+            if (!user.codingProfiles) {
+                user.codingProfiles = {};
+            }
+            user.codingProfiles = {
+                leetcode: {
+                    username: codingProfiles.leetcode?.username !== undefined ? codingProfiles.leetcode.username : (user.codingProfiles.leetcode?.username || ""),
+                    solvedCount: user.codingProfiles.leetcode?.solvedCount || 0
+                },
+                hackerrank: {
+                    username: codingProfiles.hackerrank?.username !== undefined ? codingProfiles.hackerrank.username : (user.codingProfiles.hackerrank?.username || ""),
+                    solvedCount: user.codingProfiles.hackerrank?.solvedCount || 0
+                },
+                github: {
+                    username: codingProfiles.github?.username !== undefined ? codingProfiles.github.username : (user.codingProfiles.github?.username || ""),
+                    totalCommits: user.codingProfiles.github?.totalCommits || 0
+                }
+            };
+        }
+
         await user.save();
         res.status(200).json({
             message: "User updated successfully",
             user
         });
     } catch (err) {
+        console.error("updateUser error:", err);
         res.status(500).json({ message: "Internal Server Error" });
     }
 };

@@ -152,12 +152,6 @@ const manageApplication = async (req, res) => {
             }
         }
 
-        return res.status(200).json({
-            success: true,
-            message: `Application ${status} successfully`,
-            application
-        });
-
         // Send Notification to applicant
         const notifyType = status === 'accepted' ? 'team_accepted' : 'team_rejected';
         await createNotification({
@@ -168,8 +162,43 @@ const manageApplication = async (req, res) => {
             message: `Your application to join ${application.proposalId.eventName || application.proposalId.title} was ${status}`
         });
 
+        return res.status(200).json({
+            success: true,
+            message: `Application ${status} successfully`,
+            application
+        });
+
     } catch (err) {
         console.error("Error in manageApplication:", err);
+        return res.status(500).json({ success: false, message: err.message });
+    }
+}
+
+/**
+ * Get all applications for a specific team proposal (only author can view)
+ */
+const getApplicationsForProposal = async (req, res) => {
+    try {
+        const { proposalId } = req.params;
+        const authorId = req.user?._id;
+
+        const proposal = await TeamProposal.findById(proposalId);
+        if (!proposal) {
+            return res.status(404).json({ success: false, message: "Proposal not found" });
+        }
+
+        // Verify that the logged-in user is the author
+        if (proposal.author.toString() !== authorId.toString()) {
+            return res.status(403).json({ success: false, message: "Not authorized to view applications for this proposal" });
+        }
+
+        const applications = await TeamApplication.find({ proposalId })
+            .populate('applicant', 'name profileimage university year rankingScore')
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({ success: true, applications });
+    } catch (err) {
+        console.error("Error in getApplicationsForProposal:", err);
         return res.status(500).json({ success: false, message: err.message });
     }
 }
@@ -178,5 +207,6 @@ export {
     createProposal, 
     getAllProposals, 
     applyToTeam, 
-    manageApplication 
+    manageApplication,
+    getApplicationsForProposal
 };

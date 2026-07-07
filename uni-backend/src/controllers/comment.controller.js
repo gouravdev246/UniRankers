@@ -62,7 +62,7 @@ const getCommentsByPost = async (req, res) => {
 
         // Find comments and populate author info
         const comments = await Comment.find({ postId: postid })
-            .populate('author', 'name profileimage university')
+            .populate('author', 'name profileimage')
             .sort({ createdAt: -1 });
 
         return res.status(200).json({

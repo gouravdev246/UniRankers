@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback  , useRef} from "react";
 import axios from "axios";
 import s from "./ProfileSection.module.css";
 import ProfileCard from "./ProfileCard";
@@ -85,16 +85,63 @@ const YEAR_OPTIONS = [1, 2, 3, 4];
    PERSONAL INFO TAB
    ═══════════════════════════ */
 function PersonalInfoTab({ form, setField }) {
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        alert("File size exceeds 2MB limit.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setField("profileimage", reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const getInitials = (name) => {
+    if (!name) return "?";
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .substring(0, 2);
+  };
+
   return (
     <>
       <div className={s.formCard}>
         <div className={s.personalRow}>
           {/* Avatar */}
           <div className={s.avatarSection}>
-            <div className={s.avatarWrap}>
+            <div className={s.avatarWrap} onClick={handleUploadClick} style={{ cursor: "pointer" }}>
               <div className={s.avatar}>
-                {form.profileimage && (
+                {form.profileimage ? (
                   <img src={form.profileimage} alt="Profile" />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "36px",
+                      color: "#475569",
+                      background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                      fontWeight: "750"
+                    }}
+                  >
+                    {getInitials(form.name)}
+                  </div>
                 )}
               </div>
               <div className={s.avatarOverlay}>📷</div>
@@ -102,7 +149,16 @@ function PersonalInfoTab({ form, setField }) {
             <div className={s.avatarHint}>
               JPG, PNG or GIF. Max size 2MB.
             </div>
-            <button className={s.uploadBtn}>Upload Photo</button>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/*"
+              style={{ display: "none" }}
+            />
+            <button type="button" className={s.uploadBtn} onClick={handleUploadClick}>
+              Upload Photo
+            </button>
           </div>
 
           {/* Fields */}
@@ -597,18 +653,38 @@ export default function ProfileForm() {
         regID: form.regID,
         department: form.department,
         semester: form.semester,
+        year: form.year,
         cgpa: form.cgpa,
         hostel: form.hostel,
         profileimage: form.profileimage,
+        socialprofiles: form.socialprofiles,
+        skills: form.skills,
+        interests: form.interests,
+        codingProfiles: {
+          leetcode: { username: form.leetcodeUser },
+          github: { username: form.githubUser },
+          hackerrank: { username: form.hackerrankUser }
+        }
       };
 
-      // Send social profiles one by one (API appends to array)
       const { data } = await axios.post("/api/v1/auth/update", payload);
 
       // Update local storage
       if (data.user) {
         localStorage.setItem("user", JSON.stringify(data.user));
         setRawUser(data.user);
+        window.dispatchEvent(new Event("userUpdate")); // Sync Navbar avatar & details instantly
+      }
+
+      // Sync coding stats in the background asynchronously ONLY if the username was updated
+      const oldLeetCode = rawUser?.codingProfiles?.leetcode?.username || "";
+      const oldGitHub = rawUser?.codingProfiles?.github?.username || "";
+
+      if (form.leetcodeUser && form.leetcodeUser !== oldLeetCode) {
+        axios.post("/api/v1/social/leetcode/sync", { username: form.leetcodeUser }).catch(() => {});
+      }
+      if (form.githubUser && form.githubUser !== oldGitHub) {
+        axios.post("/api/v1/social/github/sync", { username: form.githubUser }).catch(() => {});
       }
 
       showToast("Profile updated successfully! ✨");
@@ -689,7 +765,7 @@ export default function ProfileForm() {
     <div className={s.profilePage}>
       <div className={s.profileGrid}>
         {/* Left sidebar */}
-        <Sidebar />
+        {/* <Sidebar /> */}
 
         {/* Center — Form */}
         <main className={s.centerCol}>

@@ -1,0 +1,488 @@
+{
+  "info": {
+    "_postman_id": "79cbb05d-0197-45a2-a75b-a3a6a3aec95a",
+    "name": "UniRankers",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52474581",
+    "_collection_link": "https://go.postman.co/collection/52474581-79cbb05d-0197-45a2-a75b-a3a6a3aec95a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://gouravdev246-deals.vercel.app/api/products/getallproducts",
+          "protocol": "https",
+          "host": [
+            "gouravdev246-deals",
+            "vercel",
+            "app"
+          ],
+          "path": [
+            "api",
+            "products",
+            "getallproducts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Otp",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"gouravdev246@gmail.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "otp"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET ALL Post",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/posts/all",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "posts",
+            "all"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "description",
+              "value": "This is my first Post",
+              "type": "text",
+              "uuid": "08317a01-cf84-4b6e-b3f1-35d77de39291"
+            },
+            {
+              "key": "category",
+              "value": "post",
+              "type": "text",
+              "uuid": "00918c9c-2720-4761-91ad-0abab6edd130"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "uuid": "e320e198-480f-4be4-aff2-b6cae6d62997",
+              "src": "/C:/Users/omgop/OneDrive/Pictures/Screenshots/Screenshot 2026-06-28 010522.png"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/posts/create",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "posts",
+            "create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET LeaderBoard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/rankings/leaderboard",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rankings",
+            "leaderboard"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get specific user rank",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/rankings/user/69dbd21910ae59a584af4507",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rankings",
+            "user",
+            "69dbd21910ae59a584af4507"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Rank Recalculate",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/rankings/recalculate",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rankings",
+            "recalculate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Toggle Like",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/likes/6a42b7c7b70aedc7c92f6ceb/toggle",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "likes",
+            "6a42b7c7b70aedc7c92f6ceb",
+            "toggle"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Comments ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"text\": \"This is amazing! How did you start?\" }\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/comments/6a42b7c7b70aedc7c92f6ceb",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "comments",
+            "6a42b7c7b70aedc7c92f6ceb"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Team Application  Accept",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"applicationId\": \"6a42ba20b70aedc7c92f6d27\",\r\n  \"status\": \"accepted\" \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/team-finder/manage-application",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "team-finder",
+            "manage-application"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/team-finder/apply",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"proposalId\": \"6a42b95ab70aedc7c92f6d18\",\r\n  \"message\": \"I am proficient in Node.js and would love to join.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/team-finder/apply",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "team-finder",
+            "apply"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \r\n  \"email\": \"gouravdev246@gmail.com\",\r\n  \"password\": \"Gourav@123\"\r\n\r\n\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "user&profile",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\" : \"jane@university.edu\" ,\r\n  \"department\": \"CSE\",\r\n  \"semester\": \"6\",\r\n  \"cgpa\": 9.5,\r\n  \"profileimage\": \"https://res.cloudinary.com/dvqu5a36s/image/upload/v1771092389/samples/man-portrait.jpg\",\r\n  \"socialprofile\": \"gouravdev246\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/update",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "update"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TeamFind-create",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Need Backend Developers for SIH\",\r\n  \"description\": \"Looking for Node.js experts\",\r\n  \"eventname\": \"Smart India Hackathon 2026\",\r\n  \"skillsneeded\": [\"Node.js\", \"MongoDB\"],\r\n  \"teamsize\": 4,\r\n  \"deadline\": \"2026-05-15\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/team-finder/create-proposal",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "team-finder",
+            "create-proposal"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/team-finder/proposals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "team-finder",
+            "proposals"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "MentorShip",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"rating\": 5\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/mentorship/mentor-rating/6a46a783b348342f8c437196",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "mentorship",
+            "mentor-rating",
+            "6a46a783b348342f8c437196"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "admin",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    }
+  ]
+}
