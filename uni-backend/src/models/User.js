@@ -97,7 +97,28 @@ const UserSchema = new mongoose.Schema({
     postCount: { 
         type: Number, 
         default: 0 
-    }
+    } , 
+    embedding: {
+        vector: {
+            type: [Number],
+            default: []
+        },
+        model: {
+            type: String,
+            default: "Qwen/Qwen3-Embedding-8B"
+        },
+        generatedAt: {
+            type: Date,
+            default: null
+        }
+    },
+
+    recommendationScore: {
+      type: Number,
+      default: 0,
+    },
+
+
 }, {
     timestamps: true, // Adds createdAt and updatedAt fields
 })

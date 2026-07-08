@@ -15,7 +15,8 @@ const requiredEnv = [
     'CLOUDINARY_CLOUD_NAME',
     'CLOUDINARY_API_KEY',
     'CLOUDINARY_API_SECRET' ,
-    'GITHUB_TOKEN'
+    'GITHUB_TOKEN',
+    'NEBIUS_API_KEY'
 ];
 
 // Check for missing required variables
@@ -44,4 +45,5 @@ export const ENV = {
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 
     GITHUB_TOKEN : process.env.GITHUB_TOKEN ,
+    NEBIUS_API_KEY : process.env.NEBIUS_API_KEY ,
 };
