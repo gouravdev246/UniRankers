@@ -5,6 +5,26 @@ import axios from "axios";
 import s from "./MainFeed.module.css";
 import { border } from "@mui/system";
 import PostForm from '../post/PostForm';
+
+import HomeIcon from "@mui/icons-material/Home";
+import PeopleIcon from "@mui/icons-material/People";
+import ExploreIcon from "@mui/icons-material/Explore";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import BoltIcon from "@mui/icons-material/Bolt";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
+import CodeIcon from "@mui/icons-material/Code";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import BarChartIcon from "@mui/icons-material/BarChart";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import PublicIcon from "@mui/icons-material/Public";
+import WhatshotIcon from "@mui/icons-material/Whatshot";
+import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import AddIcon from "@mui/icons-material/Add";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 /* ═══════════════════════════════════════════
    HELPER — relative time
    ═══════════════════════════════════════════ */
@@ -28,18 +48,18 @@ function timeAgo(date) {
    ═══════════════════════════════════════════ */
 function LeftSidebar({ onCreatePost }) {
   const navItems = [
-    { icon: "🏠", label: "Feed", active: true },
-    { icon: "👥", label: "Following" },
-    { icon: "🧭", label: "Discover" },
-    { icon: "🔖", label: "Saved Posts" },
-    { icon: "⚡", label: "My Activity" },
+    { icon: <HomeIcon fontSize="small" />, label: "Feed", active: true },
+    { icon: <PeopleIcon fontSize="small" />, label: "Following" },
+    { icon: <ExploreIcon fontSize="small" />, label: "Discover" },
+    { icon: <BookmarkBorderIcon fontSize="small" />, label: "Saved Posts" },
+    { icon: <BoltIcon fontSize="small" />, label: "My Activity" },
   ];
 
   const groups = [
-    { icon: "🤖", label: "AI/ML Enthusiasts", members: "1.2K", bg: "#EFF6FF" },
-    { icon: "💻", label: "Web Developers", members: "892", bg: "#F0FDF4" },
-    { icon: "🏆", label: "LPU Hackathon Club", members: "634", bg: "#FFF7ED" },
-    { icon: "📊", label: "DSA Learners", members: "1.1K", bg: "#FDF4FF" },
+    { icon: <SmartToyIcon fontSize="small" style={{ color: "#3b82f6" }} />, label: "AI/ML Enthusiasts", members: "1.2K", bg: "#EFF6FF" },
+    { icon: <CodeIcon fontSize="small" style={{ color: "#10b981" }} />, label: "Web Developers", members: "892", bg: "#F0FDF4" },
+    { icon: <EmojiEventsIcon fontSize="small" style={{ color: "#f59e0b" }} />, label: "LPU Hackathon Club", members: "634", bg: "#FFF7ED" },
+    { icon: <BarChartIcon fontSize="small" style={{ color: "#8b5cf6" }} />, label: "DSA Learners", members: "1.1K", bg: "#FDF4FF" },
   ];
 
   return (
@@ -52,7 +72,9 @@ function LeftSidebar({ onCreatePost }) {
               key={item.label}
               className={`${s.navLink} ${item.active ? s.active : ""}`}
             >
-              <span className={s.navIcon}>{item.icon}</span>
+              <span className={s.navIcon} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                {item.icon}
+              </span>
               {item.label}
             </button>
           ))}
@@ -63,11 +85,13 @@ function LeftSidebar({ onCreatePost }) {
       <div className={s.sidebarCard}>
         <div className={s.groupsHeader}>
           <span className={s.groupsTitle}>My Groups</span>
-          <button className={s.groupsAddBtn}>+</button>
+          <button className={s.groupsAddBtn}>
+            <AddIcon fontSize="small" style={{ fontSize: 16 }} />
+          </button>
         </div>
         {groups.map((g) => (
           <div key={g.label} className={s.groupItem}>
-            <div className={s.groupAvatar} style={{ background: g.bg }}>
+            <div className={g.icon ? s.groupAvatar : ""} style={{ background: g.bg, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
               {g.icon}
             </div>
             <div>
@@ -77,7 +101,10 @@ function LeftSidebar({ onCreatePost }) {
           </div>
         ))}
 
-        <button className={s.createPostBtn} onClick={onCreatePost}>+ Create Post</button>
+        <button className={s.createPostBtn} onClick={onCreatePost}>
+          <AddIcon fontSize="small" style={{ fontSize: 18 }} />
+          Create Post
+        </button>
       </div>
 
       {/* Profile completion */}
@@ -138,7 +165,9 @@ function RightSidebar() {
       {/* Trending */}
       <div className={s.rightCard}>
         <div className={s.rightHeader}>
-          <span className={s.rightTitle}>Trending This Week 🔥</span>
+          <span className={s.rightTitle} style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            Trending This Week <WhatshotIcon fontSize="small" style={{ color: "#ef4444" }} />
+          </span>
           <button className={s.viewAllBtn}>View All</button>
         </div>
         {trending.map((t, i) => (
@@ -224,6 +253,32 @@ function PostCard({ post }) {
   const [comments, setComments] = useState([]);
   const category = post.category || "post";
 
+  const [currentUser, setCurrentUser] = useState(null);
+  const [liked, setLiked] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("user");
+      if (stored) {
+        try {
+          setCurrentUser(JSON.parse(stored));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentUser && post.likes) {
+      const alreadyLiked = post.likes.some((like) => {
+        const uid = like.user?._id || like.user || like;
+        return uid === currentUser.id || uid === currentUser._id;
+      });
+      setLiked(alreadyLiked);
+    }
+  }, [currentUser, post.likes]);
+
   /* Extract hashtags from description */
   const hashtags = post.description?.match(/#\w+/g) || [];
   /* Clean description (remove hashtags for display if desired) */
@@ -236,8 +291,9 @@ function PostCard({ post }) {
   const likeToggle = async (id) => {
     try {
       const response = await axios.post(`/api/v1/likes/${id}/toggle`, {}, { withCredentials: true });
-      const likes = await axios.get(`/api/v1/likes/${id}`, { withCredentials: true })
+      const likes = await axios.get(`/api/v1/likes/${id}`, { withCredentials: true });
       setLikeCount(likes.data.count);
+      setLiked(response.data.isLiked);
     } catch (err) {
       console.error("Failed to toggle like:", err);
     }
@@ -247,8 +303,9 @@ function PostCard({ post }) {
       await axios.post(`/api/v1/comments/${id}`, {
         text: text
       }, { withCredentials: true });
-      const comments = await axios.get(`/api/v1/comments/${id}`, { withCredentials: true });
-      setCommentCount(comments.data.count);
+      const commentsResponse = await axios.get(`/api/v1/comments/${id}`, { withCredentials: true });
+      setCommentCount(commentsResponse.data.count);
+      fetchComments(id);
     } catch (err) {
       console.error("Failed to post comment:", err);
     }
@@ -261,9 +318,6 @@ function PostCard({ post }) {
       console.error("Failed to fetch comments:", err);
     }
   }
-  // useEffect(()=>{
-
-  // },[])
 
   return (
     <article className={s.postCard}>
@@ -276,9 +330,9 @@ function PostCard({ post }) {
             )}
           </div>
           <div>
-            <div className={s.postAuthorName}>
+            <div className={s.postAuthorName} style={{ display: "inline-flex", alignItems: "center" }}>
               {authorName}
-              <span className={s.verifiedBadge}>✓</span>
+              <CheckCircleIcon style={{ color: "#EF4444", fontSize: 16, marginLeft: 4, verticalAlign: "middle" }} />
             </div>
             <div className={s.postMeta}>
               {category !== "post" && (
@@ -286,12 +340,12 @@ function PostCard({ post }) {
                   {category} •{" "}
                 </span>
               )}
-              {timeAgo(post.createdAt)} • 🌐 Public
+              {timeAgo(post.createdAt)} • <PublicIcon style={{ fontSize: 13, color: "#94a3b8", marginLeft: 4, marginRight: 2, verticalAlign: "middle" }} /> Public
             </div>
           </div>
         </div>
         <button className={s.postMenuBtn} aria-label="Post options">
-          •••
+          <MoreHorizIcon fontSize="small" />
         </button>
       </div>
 
@@ -327,18 +381,22 @@ function PostCard({ post }) {
       {/* Footer */}
       <div className={s.postFooter}>
         <div className={s.postActions}>
-          <button className={s.actionBtn} onClick={() => likeToggle(post._id)}>
-            <span className={s.actionIcon}>❤️</span>
+          <button className={`${s.actionBtn} ${liked ? s.liked : ""}`} onClick={() => likeToggle(post._id)}>
+            <span className={s.actionIcon} style={{ display: "inline-flex", alignItems: "center" }}>
+              {liked ? (
+                <FavoriteIcon fontSize="small" style={{ color: "#EF4444" }} />
+              ) : (
+                <FavoriteBorderIcon fontSize="small" />
+              )}
+            </span>
             {likeCount}
           </button>
           <button className={s.actionBtn} onClick={() => fetchComments(post._id)}>
-            <span className={s.actionIcon}>💬</span>
+            <span className={s.actionIcon} style={{ display: "inline-flex", alignItems: "center" }}>
+              <ChatBubbleOutlineIcon fontSize="small" />
+            </span>
             {commentCount}
           </button>
-          {/* <button className={s.actionBtn}>
-            <span className={s.actionIcon}>🔁</span>
-            Share
-          </button> */}
         </div>
 
       </div>
@@ -479,7 +537,9 @@ export default function MainFeed() {
                 </button>
               ))}
             </div>
-            <button className={s.sortBtn}>Sort by: Latest ▾</button>
+            <button className={s.sortBtn} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              Sort by: Latest <KeyboardArrowDownIcon fontSize="small" />
+            </button>
           </div>
 
           {/* Posts */}
@@ -490,7 +550,9 @@ export default function MainFeed() {
             </div>
           ) : posts.length === 0 ? (
             <div className={s.emptyState}>
-              <div className={s.emptyIcon}>📭</div>
+              <div className={s.emptyIcon} style={{ display: "inline-flex", justifyContent: "center" }}>
+                <InboxOutlinedIcon style={{ fontSize: 48, color: "#94A3B8" }} />
+              </div>
               <div className={s.emptyTitle}>No posts yet</div>
               <div className={s.emptyText}>
                 Be the first to share something!
