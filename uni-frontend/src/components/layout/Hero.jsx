@@ -5,22 +5,37 @@ import Link from 'next/link';
 import { animate, createTimeline, utils } from 'animejs';
 import s from './Hero.module.css';
 
+// Professional Icons
+import HomeIcon from "@mui/icons-material/Home";
+import BarChartIcon from "@mui/icons-material/BarChart";
+import PersonIcon from "@mui/icons-material/Person";
+import PeopleIcon from "@mui/icons-material/People";
+import ForumIcon from "@mui/icons-material/Forum";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import SettingsIcon from "@mui/icons-material/Settings";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import StarIcon from "@mui/icons-material/Star";
+import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+
 /* ─── Tiny inline icons ─── */
 const Icon = {
-  home:   () => <span className={s.navIcon}>🏠</span>,
-  chart:  () => <span className={s.navIcon}>📊</span>,
-  user:   () => <span className={s.navIcon}>👤</span>,
-  users:  () => <span className={s.navIcon}>👥</span>,
-  chat:   () => <span className={s.navIcon}>💬</span>,
-  prof:   () => <span className={s.navIcon}>🧑</span>,
-  gear:   () => <span className={s.navIcon}>⚙️</span>,
-  bell:   () => <span className={s.bellIcon}>🔔</span>,
-  trophy: () => <span>🏆</span>,
-  rocket: () => <span className={s.upgradeIcon}>🚀</span>,
-  mentor: () => <span className={s.statIcon}>👤</span>,
-  team:   () => <span className={s.statIcon}>👥</span>,
-  point:  () => <span className={s.statIcon}>⭐</span>,
-  badge:  () => <span className={s.statIcon}>🏅</span>,
+  home:   () => <HomeIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  chart:  () => <BarChartIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  user:   () => <PersonIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  users:  () => <PeopleIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  chat:   () => <ForumIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  prof:   () => <AccountCircleIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  gear:   () => <SettingsIcon className={s.navIcon} style={{ fontSize: 16 }} />,
+  bell:   () => <NotificationsIcon className={s.bellIcon} style={{ fontSize: 18 }} />,
+  trophy: () => <EmojiEventsIcon style={{ fontSize: 20, color: "#f59e0b" }} />,
+  rocket: () => <RocketLaunchIcon className={s.upgradeIcon} style={{ fontSize: 22, color: "#ef4444" }} />,
+  mentor: () => <PersonIcon className={s.statIcon} style={{ fontSize: 18, color: "#475569" }} />,
+  team:   () => <PeopleIcon className={s.statIcon} style={{ fontSize: 18, color: "#475569" }} />,
+  point:  () => <StarIcon className={s.statIcon} style={{ fontSize: 18, color: "#f59e0b" }} />,
+  badge:  () => <MilitaryTechIcon className={s.statIcon} style={{ fontSize: 18, color: "#ef4444" }} />,
 };
 
 /* ─── SVG Trend Chart ─── */
@@ -252,7 +267,9 @@ export default function Hero() {
         {/* ── Left Column ── */}
         <div className={s.heroLeft}>
           <div className={s.badge} style={{ opacity: 0 }}>
-            <span className={s.badgeIcon}>⭐</span>
+            <span className={s.badgeIcon} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <StarIcon fontSize="inherit" style={{ fontSize: 13 }} />
+            </span>
             <span>
               For <span className={s.badgeHighlight}>LPU Students</span>. By LPU Students.
             </span>
@@ -281,7 +298,7 @@ export default function Hero() {
               style={{ opacity: 0, textDecoration: "none" }}
             >
               {user ? "Go to Feed" : "Get Started – It's Free"}
-              <span className={s.ctaArrow}>→</span>
+              <ArrowForwardIcon className={s.ctaArrow} style={{ fontSize: 18 }} />
             </Link>
             <Link
               href="/leaderboard"
@@ -289,7 +306,7 @@ export default function Hero() {
               style={{ opacity: 0, textDecoration: "none" }}
             >
               Explore Rankings
-              <span className={s.ctaChart}>📊</span>
+              <BarChartIcon className={s.ctaChart} style={{ fontSize: 18 }} />
             </Link>
           </div>
         </div>
