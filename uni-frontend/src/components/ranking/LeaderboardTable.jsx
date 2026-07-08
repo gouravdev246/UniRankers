@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
+import Link from "next/link";
 import s from "./LeaderboardTable.module.css";
 
 export default function Leaderboard() {
@@ -87,7 +88,11 @@ export default function Leaderboard() {
         <section className={s.podiumContainer}>
           {/* Rank 2 */}
           {rank2 && (
-            <div className={`${s.podiumCard} ${s.rank2Card}`}>
+            <Link
+              href={`/user/${rank2._id || rank2.id}`}
+              className={`${s.podiumCard} ${s.rank2Card}`}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
               <div className={s.avatarWrapper}>
                 {rank2.profileimage ? (
                   <img
@@ -117,12 +122,16 @@ export default function Leaderboard() {
               <p className={s.podiumUni}>{rank2.university || "LPU University"}</p>
               <div className={s.podiumScore}>{rank2.rankingScore}</div>
               <div className={s.podiumScoreLabel}>Points</div>
-            </div>
+            </Link>
           )}
 
           {/* Rank 1 */}
           {rank1 && (
-            <div className={`${s.podiumCard} ${s.rank1Card}`}>
+            <Link
+              href={`/user/${rank1._id || rank1.id}`}
+              className={`${s.podiumCard} ${s.rank1Card}`}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
               <div className={s.avatarWrapper}>
                 <span className={s.crown}>👑</span>
                 {rank1.profileimage ? (
@@ -153,12 +162,16 @@ export default function Leaderboard() {
               <p className={s.podiumUni}>{rank1.university || "LPU University"}</p>
               <div className={s.podiumScore}>{rank1.rankingScore}</div>
               <div className={s.podiumScoreLabel}>Points</div>
-            </div>
+            </Link>
           )}
 
           {/* Rank 3 */}
           {rank3 && (
-            <div className={`${s.podiumCard} ${s.rank3Card}`}>
+            <Link
+              href={`/user/${rank3._id || rank3.id}`}
+              className={`${s.podiumCard} ${s.rank3Card}`}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
               <div className={s.avatarWrapper}>
                 {rank3.profileimage ? (
                   <img
@@ -188,7 +201,7 @@ export default function Leaderboard() {
               <p className={s.podiumUni}>{rank3.university || "LPU University"}</p>
               <div className={s.podiumScore}>{rank3.rankingScore}</div>
               <div className={s.podiumScoreLabel}>Points</div>
-            </div>
+            </Link>
           )}
         </section>
       )}
@@ -263,34 +276,36 @@ export default function Leaderboard() {
                         </span>
                       </td>
                       <td className={s.td}>
-                        <div className={s.profileCell}>
-                          {user.profileimage ? (
-                            <img
-                              src={user.profileimage}
-                              alt={user.name}
-                              className={s.tableAvatar}
-                            />
-                          ) : (
-                            <div
-                              className={s.tableAvatar}
-                              style={{
-                                background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "#475569",
-                                fontWeight: "700",
-                                fontSize: "12px",
-                              }}
-                            >
-                              {getInitials(user.name)}
+                        <Link href={`/user/${user._id || user.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                          <div className={s.profileCell}>
+                            {user.profileimage ? (
+                              <img
+                                src={user.profileimage}
+                                alt={user.name}
+                                className={s.tableAvatar}
+                              />
+                            ) : (
+                              <div
+                                className={s.tableAvatar}
+                                style={{
+                                  background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "#475569",
+                                  fontWeight: "700",
+                                  fontSize: "12px",
+                                }}
+                              >
+                                {getInitials(user.name)}
+                              </div>
+                            )}
+                            <div className={s.nameInfo}>
+                              <span className={s.name}>{user.name}</span>
+                              <span className={s.yearTag}>{getYearLabel(user.year)}</span>
                             </div>
-                          )}
-                          <div className={s.nameInfo}>
-                            <span className={s.name}>{user.name}</span>
-                            <span className={s.yearTag}>{getYearLabel(user.year)}</span>
                           </div>
-                        </div>
+                        </Link>
                       </td>
                       <td className={s.td}>
                         <span className={s.uniName}>{user.university || "LPU University"}</span>

@@ -16,6 +16,7 @@ import notificationRoutes from './routes/notification.routes.js';
 import mentorshipRoutes from './routes/mentorship.routes.js';
 import socialRoutes from './routes/social.routes.js';
 import adminRoutes from './routes/admin.routes.js'
+
 const app = express();
 
 

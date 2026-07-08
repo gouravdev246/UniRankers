@@ -292,12 +292,27 @@ export default function Navbar() {
                             }}
                           >
                             <div className={s.notifItemIcon}>
-                              {notif.sender?.profileimage ? (
-                                <img
-                                  src={notif.sender.profileimage}
-                                  alt={notif.sender.name}
-                                  className={s.notifAvatar}
-                                />
+                              {notif.sender ? (
+                                <Link
+                                  href={`/user/${notif.sender._id || notif.sender.id}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // prevent triggering button onClick
+                                    setNotifOpen(false);
+                                  }}
+                                  style={{ display: "inline-flex" }}
+                                >
+                                  {notif.sender.profileimage ? (
+                                    <img
+                                      src={notif.sender.profileimage}
+                                      alt={notif.sender.name}
+                                      className={s.notifAvatar}
+                                    />
+                                  ) : (
+                                    <span className={s.notifTypeIcon}>
+                                      {typeIcons[notif.type] || "🔔"}
+                                    </span>
+                                  )}
+                                </Link>
                               ) : (
                                 <span className={s.notifTypeIcon}>
                                   {typeIcons[notif.type] || "🔔"}

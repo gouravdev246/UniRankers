@@ -1,0 +1,576 @@
+/* User Profile View CSS Module — Premium Redesign */
+
+.container {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 10px 0 40px;
+}
+
+/* ── Banner & Header Card ── */
+.headerCard {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f0ebe8;
+  margin-bottom: 24px;
+}
+
+.banner {
+  height: 160px;
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  position: relative;
+}
+
+/* Dynamic stacking fix to prevent avatar clipping under the banner */
+.avatarSection {
+  padding: 0 32px 20px;
+  margin-top: -60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid #f1f5f9;
+  position: relative;
+  z-index: 2;
+}
+
+.avatarFlex {
+  display: flex;
+  align-items: flex-end;
+}
+
+.avatarWrap {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarDefault {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+  color: #fff;
+  font-weight: 800;
+  font-size: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerInfo {
+  flex: 1;
+  margin-left: 24px;
+  margin-bottom: 4px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
+
+.verifiedBadge {
+  color: #EF4444 !important;
+  font-size: 20px !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.titleText {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.uniText {
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.bioSection {
+  padding: 24px 32px;
+  background: #fafafa;
+}
+
+.bioText {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* ── Content Grid (Left & Right Column) ── */
+.profileContentGrid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.leftCol {
+  min-width: 0;
+}
+
+/* ── Tabs ── */
+.tabsContainer {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #f1f5f9;
+}
+
+.tab {
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab:hover {
+  color: #1e293b;
+}
+
+.tab.active {
+  color: #ef4444;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #ef4444;
+  border-radius: 3px;
+}
+
+.tabContentCard {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f0ebe8;
+  min-height: 280px;
+}
+
+/* Academics */
+.academicGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.infoSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 16px;
+  letter-spacing: -0.2px;
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f8fafc;
+}
+
+.infoItem:last-child {
+  border-bottom: none;
+}
+
+.infoLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.infoValue {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* Skills/Interests */
+.tagsTitle {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 6px 14px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid #a7f3d0;
+  transition: transform 0.15s;
+}
+
+.tag:hover {
+  transform: translateY(-1px);
+}
+
+.tag.interest {
+  background: #eff6ff;
+  color: #3b82f6;
+  border-color: #bfdbfe;
+}
+
+.emptyTagsText {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Achievements */
+.achievementGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.achievementCard {
+  background: #fafafa;
+  border: 1px solid #f0ebe8;
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.achievementCard:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+}
+
+.achievementIcon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.achievementCount {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.achievementLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+/* Recent Posts */
+.postsList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.postItemCard {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid #f0ebe8;
+  transition: transform 0.15s;
+}
+
+.postItemCard:hover {
+  transform: translateY(-1px);
+}
+
+.postMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.postCategory {
+  text-transform: uppercase;
+  font-weight: 750;
+  color: #ef4444;
+  letter-spacing: 0.5px;
+}
+
+.postText {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.emptyPostsState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #94a3b8;
+  font-size: 13.5px;
+  text-align: center;
+  gap: 6px;
+}
+
+/* ── Right Column — Sidebar Widgets ── */
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 90px;
+}
+
+.sidebarWidget {
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f0ebe8;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sidebarWidget:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+}
+
+.widgetIconContainer {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.widgetValue {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.widgetLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+/* Socials Widget */
+.socialsWidget {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid #f0ebe8;
+}
+
+.socialsWidgetTitle {
+  font-size: 13px;
+  font-weight: 850;
+  color: #475569;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.socialList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.socialLinkItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.socialLinkItem:hover {
+  background: #fff5f5;
+  border-color: #ef4444;
+  color: #ef4444;
+  transform: translateX(3px);
+}
+
+.socialLinkIcon {
+  display: flex;
+  align-items: center;
+  color: inherit;
+}
+
+.socialLinkLabel {
+  flex-grow: 1;
+}
+
+/* Loader */
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 80px 0;
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #f1f5f9;
+  border-top-color: #ef4444;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Post image attachments */
+.postImages {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.postImages.single {
+  grid-template-columns: 1fr;
+}
+
+.postImages.double {
+  grid-template-columns: 1fr 1fr;
+}
+
+.postImages.multi {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+}
+
+.postImage {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .3s;
+}
+
+.postImage:hover {
+  transform: scale(1.02);
+}
+
+.postImages.single .postImage {
+  height: 300px;
+}
+
+@media (max-width: 900px) {
+  .profileContentGrid {
+    grid-template-columns: 1fr;
+  }
+  .rightCol {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .avatarSection {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 24px;
+  }
+  .headerInfo {
+    margin-left: 0;
+    margin-top: 16px;
+  }
+  .nameRow {
+    justify-content: center;
+  }
+  .academicGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .achievementGrid {
+    grid-template-columns: 1fr;
+  }
+}

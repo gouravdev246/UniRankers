@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import s from "./NotificationList.module.css";
 
 /* ═══════════════════════════════════════════
@@ -173,12 +174,24 @@ export default function NotificationList() {
               >
                 {/* Left — Avatar or icon */}
                 <div className={s.iconArea}>
-                  {notif.sender?.profileimage ? (
-                    <img
-                      src={notif.sender.profileimage}
-                      alt={notif.sender.name || "User"}
-                      className={s.avatar}
-                    />
+                  {notif.sender ? (
+                    <Link
+                      href={`/user/${notif.sender._id || notif.sender.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{ display: "inline-flex" }}
+                    >
+                      {notif.sender.profileimage ? (
+                        <img
+                          src={notif.sender.profileimage}
+                          alt={notif.sender.name || "User"}
+                          className={s.avatar}
+                        />
+                      ) : (
+                        <div className={s.iconCircle}>
+                          {typeIcons[notif.type] || "🔔"}
+                        </div>
+                      )}
+                    </Link>
                   ) : (
                     <div className={s.iconCircle}>
                       {typeIcons[notif.type] || "🔔"}

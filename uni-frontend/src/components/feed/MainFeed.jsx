@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import Link from "next/link";
 import s from "./MainFeed.module.css";
 import { border } from "@mui/system";
 import PostForm from '../post/PostForm';
@@ -48,11 +49,11 @@ function timeAgo(date) {
    ═══════════════════════════════════════════ */
 function LeftSidebar({ onCreatePost }) {
   const navItems = [
-    { icon: <HomeIcon fontSize="small" />, label: "Feed", active: true },
-    { icon: <PeopleIcon fontSize="small" />, label: "Following" },
-    { icon: <ExploreIcon fontSize="small" />, label: "Discover" },
-    { icon: <BookmarkBorderIcon fontSize="small" />, label: "Saved Posts" },
-    { icon: <BoltIcon fontSize="small" />, label: "My Activity" },
+    // { icon: <HomeIcon fontSize="small" />, label: "Feed", active: true },
+    // { icon: <PeopleIcon fontSize="small" />, label: "Following" },
+    // { icon: <ExploreIcon fontSize="small" />, label: "Discover" },
+    // { icon: <BookmarkBorderIcon fontSize="small" />, label: "Saved Posts" },
+    // { icon: <BoltIcon fontSize="small" />, label: "My Activity" },
   ];
 
   const groups = [
@@ -324,16 +325,34 @@ function PostCard({ post }) {
       {/* Header */}
       <div className={s.postHeader}>
         <div className={s.postAuthorRow}>
-          <div className={s.postAvatar}>
-            {authorImg && (
-              <img src={authorImg} alt={authorName} loading="lazy" />
-            )}
-          </div>
-          <div>
-            <div className={s.postAuthorName} style={{ display: "inline-flex", alignItems: "center" }}>
-              {authorName}
-              <CheckCircleIcon style={{ color: "#EF4444", fontSize: 16, marginLeft: 4, verticalAlign: "middle" }} />
+          <Link href={`/user/${author._id || author.id}`} style={{ textDecoration: "none" }}>
+            <div className={s.postAvatar}>
+              {authorImg ? (
+                <img src={authorImg} alt={authorName} loading="lazy" />
+              ) : (
+                <div style={{
+                  width: "100%",
+                  height: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "14px",
+                  color: "#475569",
+                  background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                  fontWeight: "700"
+                }}>
+                  {authorName.substring(0, 2).toUpperCase()}
+                </div>
+              )}
             </div>
+          </Link>
+          <div>
+            <Link href={`/user/${author._id || author.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+              <div className={s.postAuthorName} style={{ display: "inline-flex", alignItems: "center" }}>
+                {authorName}
+                <CheckCircleIcon style={{ color: "#EF4444", fontSize: 16, marginLeft: 4, verticalAlign: "middle" }} />
+              </div>
+            </Link>
             <div className={s.postMeta}>
               {category !== "post" && (
                 <span style={{ textTransform: "capitalize" }}>
@@ -424,13 +443,17 @@ function PostCard({ post }) {
           <div className={s.commentList}>
             {comments.map((comment) => (
               <div key={comment._id} className={s.commentItem}>
-                <img
-                  src={comment.author.profileimage || "https://res.cloudinary.com/dvqu5a36s/image/upload/v1771092376/samples/people/boy-snow-hoodie.jpg"}
-                  className={s.commentAvatar}
-                  alt={comment.author.name}
-                />
+                <Link href={`/user/${comment.author._id || comment.author.id}`}>
+                  <img
+                    src={comment.author.profileimage || "https://res.cloudinary.com/dvqu5a36s/image/upload/v1771092376/samples/people/boy-snow-hoodie.jpg"}
+                    className={s.commentAvatar}
+                    alt={comment.author.name}
+                  />
+                </Link>
                 <div className={s.commentContent}>
-                  <div className={s.commentAuthor}>{comment.author.name}</div>
+                  <Link href={`/user/${comment.author._id || comment.author.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className={s.commentAuthor}>{comment.author.name}</div>
+                  </Link>
                   <div className={s.commentText}>{comment.text}</div>
                 </div>
               </div>
