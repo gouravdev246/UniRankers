@@ -1,9 +1,36 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import s from "./Navbar.module.css";
+
+/* ═══════════════════════════════════════════
+   HELPER — relative time
+   ═══════════════════════════════════════════ */
+function timeAgo(date) {
+  const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+/* Notification type → emoji icon */
+const typeIcons = {
+  like: "❤️",
+  comment: "💬",
+  team_request: "👥",
+  mentorship_update: "🎓",
+  badge_awarded: "🏆",
+};
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -11,6 +38,13 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  /* ── Notification state ── */
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const notifRef = useRef(null);
 
   // Sync user details from localStorage
   useEffect(() => {
@@ -45,11 +79,14 @@ export default function Navbar() {
     };
   }, []);
 
-  // Close dropdown on outside click
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotifOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -58,12 +95,104 @@ export default function Navbar() {
     };
   }, []);
 
-  const handleLogout = () => {
+  /* ── Fetch unread count ── */
+  const fetchUnreadCount = useCallback(async () => {
+    try {
+      const res = await fetch("/api/v1/notifications/unread-count", {
+        credentials: "include",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUnreadCount(data.unreadCount || 0);
+      }
+    } catch (err) {
+      // silent — don't spam console on poll failures
+    }
+  }, []);
+
+  // Poll unread count every 30s while user is logged in
+  useEffect(() => {
+    if (!user) return;
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 30000);
+    return () => clearInterval(interval);
+  }, [user, fetchUnreadCount]);
+
+  /* ── Fetch notifications for dropdown ── */
+  const fetchNotifications = async () => {
+    setNotifLoading(true);
+    try {
+      const res = await fetch("/api/v1/notifications?limit=10", {
+        credentials: "include",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNotifications(data.notifications || []);
+      }
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err);
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  /* ── Toggle notification dropdown ── */
+  const toggleNotifPanel = () => {
+    const willOpen = !notifOpen;
+    setNotifOpen(willOpen);
+    setDropdownOpen(false); // close profile dropdown
+    if (willOpen) {
+      fetchNotifications();
+    }
+  };
+
+  /* ── Mark single notification as read ── */
+  const markOneAsRead = async (notificationId) => {
+    try {
+      await fetch("/api/v1/notifications/mark-as-read", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ notificationId }),
+      });
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === notificationId ? { ...n, read: true } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err);
+    }
+  };
+
+  /* ── Mark all as read ── */
+  const markAllAsRead = async () => {
+    try {
+      await fetch("/api/v1/notifications/mark-as-read", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({}),
+      });
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      setUnreadCount(0);
+    } catch (err) {
+      console.error("Failed to mark all as read:", err);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/v1/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (err) {
+      console.error("Logout request failed:", err);
+    }
     localStorage.removeItem("user");
     setUser(null);
     setDropdownOpen(false);
-    // Clear cookie (if it was set) by redirecting or calling logout route if available.
-    // For now, redirecting to home is standard.
+    setNotifOpen(false);
     router.push("/");
     router.refresh();
   };
@@ -114,10 +243,87 @@ export default function Navbar() {
           {user ? (
             <>
               {/* Notification Bell */}
-              <button className={s.notifBtn} aria-label="Notifications">
-                🔔
-                <span className={s.notifBadge} />
-              </button>
+              <div className={s.notifContainer} ref={notifRef}>
+                <button
+                  className={s.notifBtn}
+                  aria-label="Notifications"
+                  onClick={toggleNotifPanel}
+                >
+                  🔔
+                  {unreadCount > 0 && (
+                    <span className={s.notifBadge}>
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* Notification Dropdown Panel */}
+                {notifOpen && (
+                  <div className={s.notifDropdown}>
+                    <div className={s.notifDropdownHeader}>
+                      <span className={s.notifDropdownTitle}>Notifications</span>
+                      {unreadCount > 0 && (
+                        <button
+                          className={s.markAllBtn}
+                          onClick={markAllAsRead}
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+
+                    <div className={s.notifDropdownBody}>
+                      {notifLoading ? (
+                        <div className={s.notifEmpty}>
+                          <div className={s.notifSpinner} />
+                        </div>
+                      ) : notifications.length === 0 ? (
+                        <div className={s.notifEmpty}>
+                          <span className={s.notifEmptyIcon}>🔕</span>
+                          <span className={s.notifEmptyText}>No notifications yet</span>
+                        </div>
+                      ) : (
+                        notifications.map((notif) => (
+                          <button
+                            key={notif._id}
+                            className={`${s.notifItem} ${!notif.read ? s.notifUnread : ""}`}
+                            onClick={() => {
+                              if (!notif.read) markOneAsRead(notif._id);
+                            }}
+                          >
+                            <div className={s.notifItemIcon}>
+                              {notif.sender?.profileimage ? (
+                                <img
+                                  src={notif.sender.profileimage}
+                                  alt={notif.sender.name}
+                                  className={s.notifAvatar}
+                                />
+                              ) : (
+                                <span className={s.notifTypeIcon}>
+                                  {typeIcons[notif.type] || "🔔"}
+                                </span>
+                              )}
+                            </div>
+                            <div className={s.notifItemContent}>
+                              <div className={s.notifMessage}>{notif.message}</div>
+                              <div className={s.notifTime}>{timeAgo(notif.createdAt)}</div>
+                            </div>
+                            {!notif.read && <span className={s.notifDot} />}
+                          </button>
+                        ))
+                      )}
+                    </div>
+
+                    <Link
+                      href="/notifications"
+                      className={s.notifViewAll}
+                      onClick={() => setNotifOpen(false)}
+                    >
+                      View All Notifications
+                    </Link>
+                  </div>
+                )}
+              </div>
 
               {/* Profile Dropdown */}
               <div
@@ -128,7 +334,10 @@ export default function Navbar() {
               >
                 <button
                   className={s.profileTrigger}
-                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  onClick={() => {
+                    setDropdownOpen((prev) => !prev);
+                    setNotifOpen(false);
+                  }}
                   aria-expanded={dropdownOpen}
                 >
                   {user.profileimage ? (

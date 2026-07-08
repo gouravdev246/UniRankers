@@ -306,3 +306,13 @@ export const otpGenerator = async (req, res) => {
         res.status(500).json({ message: 'Error sending OTP', error: err.message });
     }
 };
+
+export const logoutUser = (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        partitioned: true
+    });
+    return res.status(200).json({ message: "Logged out successfully" });
+};

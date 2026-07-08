@@ -6,6 +6,7 @@ const router = express.Router();
 // Manual Auth Routes
 router.post('/register', authController.registerUser);
 router.post('/login', authController.loginUser);
+router.post('/logout', authController.logoutUser);
 router.post('/forget', authController.forgetUser);
 router.post('/update', authController.updateUser);
 

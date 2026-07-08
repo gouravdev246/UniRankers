@@ -84,6 +84,13 @@
   gap: 16px;
 }
 
+/* ═══════════════════════════
+   NOTIFICATION BELL + DROPDOWN
+   ═══════════════════════════ */
+.notifContainer {
+  position: relative;
+}
+
 .notifBtn {
   background: none;
   border: none;
@@ -106,15 +113,218 @@
 
 .notifBadge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 8px;
-  height: 8px;
+  top: -2px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   background: #ef4444;
-  border-radius: 50%;
-  border: 1.5px solid #fff;
+  border-radius: 99px;
+  border: 2px solid #fff;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-family: 'Inter', sans-serif;
 }
 
+/* Notification Dropdown Panel */
+.notifDropdown {
+  position: absolute;
+  top: 46px;
+  right: -40px;
+  width: 360px;
+  max-height: 480px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #f0ebe8;
+  box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.12),
+              0 8px 16px -6px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  animation: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.notifDropdownHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.notifDropdownTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.markAllBtn {
+  background: none;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.markAllBtn:hover {
+  background: #fff5f5;
+  color: #dc2626;
+}
+
+.notifDropdownBody {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+/* Individual notification item */
+.notifItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 18px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.notifItem:hover {
+  background: #fef5f0;
+}
+
+.notifUnread {
+  background: #fff8f6;
+  border-left: 3px solid #ef4444;
+}
+
+.notifUnread:hover {
+  background: #fff1f0;
+}
+
+.notifItemIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #f0ebe8;
+}
+
+.notifTypeIcon {
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fef5f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifItemContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.notifMessage {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.notifUnread .notifMessage {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.notifTime {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.notifDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+/* Empty / loading state */
+.notifEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 8px;
+}
+
+.notifEmptyIcon {
+  font-size: 32px;
+  opacity: 0.6;
+}
+
+.notifEmptyText {
+  font-size: 13.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.notifSpinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #f1f5f9;
+  border-top-color: #ef4444;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* View All link */
+.notifViewAll {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ef4444;
+  text-decoration: none;
+  border-top: 1px solid #f1f5f9;
+  transition: background 0.2s;
+}
+
+.notifViewAll:hover {
+  background: #fff5f5;
+}
+
+/* ═══════════════════════════
+   PROFILE DROPDOWN (existing)
+   ═══════════════════════════ */
 .profileMenuContainer {
   position: relative;
 }
@@ -287,11 +497,19 @@
   to { transform: translateY(0); opacity: 1; }
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 640px) {
   .navbar {
     padding: 0 16px;
   }
   .navLinks {
     display: none; /* Hide links on mobile, profile remains */
+  }
+  .notifDropdown {
+    right: -80px;
+    width: 300px;
   }
 }
