@@ -3,6 +3,7 @@ import { JWT } from "google-auth-library";
 import User from "../models/User.js";
 import { mongo } from "mongoose";
 import mongoose from "mongoose";
+import redis from "../config/redis.js";
 
 const getLeaderboard = async (req, res) => {
     try {
@@ -15,6 +16,14 @@ const getLeaderboard = async (req, res) => {
         const filter = {};
         if (year) filter.year = parseInt(year);
 
+        // Generate a dynamic key based on query parameters
+        const cacheKey = `leaderboard:year:${year || 'all'}:page:${page}:limit:${limit}`;
+
+        // 1. Try fetching Leaderboard from Redis Cache
+        const cachedData = await redis.get(cacheKey);
+        if (cachedData) {
+            return res.status(200).json(JSON.parse(cachedData));
+        }
 
         // Query: Filter first, then Sort by rankingScore
         const users = await User.find(filter, "name profileimage university year rankingScore rankByYear rankOverall postCount")
@@ -33,14 +42,19 @@ const getLeaderboard = async (req, res) => {
             return userObj;
         });
 
-        res.status(200).json({
+        const responseData = {
             success: true,
             filterApplied: { year },
             count: users.length,
             totalPages: Math.ceil(totalUsers / limit),
             currentPage: page,
             data: rankedData
-        });
+        };
+
+        // 2. Cache the data in Redis with a 5-minute TTL (300 seconds)
+        await redis.setex(cacheKey, 300, JSON.stringify(responseData));
+
+        res.status(200).json(responseData);
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
