@@ -16,7 +16,8 @@ const requiredEnv = [
     'CLOUDINARY_API_KEY',
     'CLOUDINARY_API_SECRET' ,
     'GITHUB_TOKEN',
-    'NEBIUS_API_KEY'
+    'NEBIUS_API_KEY' ,
+    'REDIS_URL'
 ];
 
 // Check for missing required variables
@@ -31,6 +32,7 @@ export const ENV = {
     NODE_ENV: process.env.NODE_ENV || 'development',
     MONGODB_URI: process.env.MONGODB_URI,
     JWT_SECRET: process.env.JWT_SECRET,
+    REDIS_URL:process.env.REDIS_URL,
     
     // Google Auth
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,

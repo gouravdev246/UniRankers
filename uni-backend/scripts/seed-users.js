@@ -139,6 +139,7 @@ function generateStudentData(index) {
         year,
         cgpa,
         hostel,
+        profileimage: `https://api.dicebear.com/7.x/adventurer-neutral/svg?seed=${firstName}${index}`,
         skills,
         interests,
         hackathonCount,

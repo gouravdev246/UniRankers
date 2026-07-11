@@ -136,11 +136,7 @@ function RightSidebar() {
     { name: "Open Source", posts: "512 posts" },
   ];
 
-  const suggested = [
-    { name: "Priya Sharma", meta: "Year 3 • CSE" },
-    { name: "Rohit Singh", meta: "Year 2 • IT" },
-    { name: "Neha Gupta", meta: "Year 3 • ECE" },
-  ];
+  const [suggested , setSuggested ] = useState([]);
 
   const events = [
     {
@@ -160,6 +156,14 @@ function RightSidebar() {
   ];
 
   const rankColors = ["rank1", "rank2", "rank3"];
+
+  useEffect(() => {
+    const getSuggested = async () => {
+      const response = await axios.get("/api/v1/users/recommendations" , {} , {withCredentials:true})
+      setSuggested(response.data);
+    };
+    getSuggested();
+  }, []);
 
   return (
     <aside className={s.rightSidebar}>
@@ -191,16 +195,33 @@ function RightSidebar() {
       <div className={s.rightCard}>
         <div className={s.rightHeader}>
           <span className={s.rightTitle}>Suggested for You</span>
-          <button className={s.viewAllBtn}>View All</button>
+          {/* <button className={s.viewAllBtn}>View All</button> */}
         </div>
         {suggested.map((u) => (
-          <div key={u.name} className={s.suggestedItem}>
-            <div className={s.suggestedAvatar} />
-            <div className={s.suggestedInfo}>
-              <div className={s.suggestedName}>{u.name}</div>
-              <div className={s.suggestedMeta}>{u.meta}</div>
-            </div>
-            <button className={s.followBtn}>Follow</button>
+          <div key={u._id || u.name} className={s.suggestedItem}>
+            <Link
+              href={`/user/${u._id}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                textDecoration: "none",
+                color: "inherit",
+                flexGrow: 1,
+                minWidth: 0,
+              }}
+            >
+              <div className={s.suggestedAvatar}>
+                <img src={u.profileImage} alt="Profile Image" />
+              </div>
+              <div className={s.suggestedInfo}>
+                <div className={s.suggestedName}>{u.name}</div>
+                <div className={s.suggestedMeta}>
+                  {u.department} {u.year} Year
+                </div>
+              </div>
+            </Link>
+            <button className={s.followBtn} onClick={() => window.open(`/user/${u._id}`, '_blank')}>Profile</button>
           </div>
         ))}
       </div>

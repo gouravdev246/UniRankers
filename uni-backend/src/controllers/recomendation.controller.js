@@ -1,6 +1,7 @@
 import User from "../models/User.js";
-import { generateEmbedding , userTostring } from "../services/embeddings.service.js";
-
+import { generateEmbedding, userTostring } from "../services/embeddings.service.js";
+import redis from "../config/redis.js"; // Import redis client
+const CACHE_TTL = 3600; // Cache time-to-live in seconds (1 hour)
 /**
  * Endpoint to generate and update the logged-in user's profile embedding.
  * POST /api/v1/users/recommendations/update
@@ -32,8 +33,12 @@ const recommendationScore = async (req, res) => {
 
         await user.save();
 
+        // Invalidate Redis Cache when the user's vector details change
+        const cacheKey = `user:recommendations:${userId}`;
+        await redis.del(cacheKey);
+
         return res.status(200).json({
-            message: "Embedding updated successfully",
+            message: "Embedding updated and cache invalidated successfully",
             dimensions: userEmbedding.length
         });
     } catch (error) {
@@ -52,13 +57,17 @@ const getRecommendations = async (req, res) => {
         if (!userId) {
             return res.status(401).json({ message: "Unauthorized" });
         }
-
+        const cacheKey = `user:recommendations:${userId}`;
+        // 1. Try fetching recommendations from Redis Cache
+        const cachedData = await redis.get(cacheKey);
+        if (cachedData) {
+            return res.status(200).json(JSON.parse(cachedData));
+        }
+        // 2. Cache Miss - Fetch user and run Vector Search
         let user = await User.findById(userId);
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
-
-        // If the user does not have an embedding, generate it on-the-fly
         let queryVector = user.embedding?.vector;
         if (!queryVector || queryVector.length === 0) {
             console.log(`Embedding not found for user ${userId}. Generating on-the-fly...`);
@@ -66,7 +75,6 @@ const getRecommendations = async (req, res) => {
             if (!userString) {
                 return res.status(400).json({ message: "Failed to generate profile text for embedding" });
             }
-
             const userEmbedding = await generateEmbedding(userString);
             user.embedding = {
                 vector: userEmbedding,
@@ -76,7 +84,6 @@ const getRecommendations = async (req, res) => {
             await user.save();
             queryVector = userEmbedding;
         }
-
         // Perform MongoDB Atlas Vector Search Aggregation Pipeline
         const recommendations = await User.aggregate([
             {
@@ -85,29 +92,30 @@ const getRecommendations = async (req, res) => {
                     path: "embedding.vector",
                     queryVector: queryVector,
                     numCandidates: 100,
-                    limit: 11 // Retrieve 11 candidate matches to account for self-exclusion
+                    limit: 11
                 }
             },
             {
                 $match: {
-                    _id: { $ne: user._id } // Exclude the current user
+                    _id: { $ne: user._id }
                 }
             },
             {
-                $limit: 10 // Return top 10 recommendations
+                $limit: 10
             },
             {
                 $project: {
                     _id: 1,
                     name: 1,
-                    profileImage: "$profileimage",
+                    profileImage: { $ifNull: ["$profileimage", { $concat: ["https://api.dicebear.com/7.x/adventurer-neutral/svg?seed=", "$name"] }] },
                     department: 1,
                     year: 1,
                     similarityScore: { $meta: "vectorSearchScore" }
                 }
             }
         ]);
-
+        // 3. Store the result in Redis with a TTL of 1 hour
+        await redis.setex(cacheKey, CACHE_TTL, JSON.stringify(recommendations));
         return res.status(200).json(recommendations);
     } catch (error) {
         console.error("[getRecommendations Error]:", error);
@@ -115,4 +123,4 @@ const getRecommendations = async (req, res) => {
     }
 };
 
-export { recommendationScore, getRecommendations };
+export {getRecommendations , recommendationScore}
