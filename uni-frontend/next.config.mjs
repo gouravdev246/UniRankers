@@ -4,11 +4,12 @@ const nextConfig = {
   reactCompiler: true, 
 
   async rewrites() {
+    const backendUrl = process.env.BACKEND_URL || "http://localhost:5001";
     return [
       {
         // FIX: Added '/' before :path* to ensure correct path matching
         source: "/api/v1/:path*", 
-        destination: "http://localhost:5001/api/v1/:path*",
+        destination: `${backendUrl}/api/v1/:path*`,
       },
     ];
   },

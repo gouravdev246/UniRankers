@@ -1,0 +1,10 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    # Commented out volume mounts because they overwrite the compiled build (.next folder) generated inside the container image
+    # volumes:
+    #   - .:/app
+    #   - /app/node_modules
+
