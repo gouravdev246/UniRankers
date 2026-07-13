@@ -211,6 +211,10 @@ export default function Navbar() {
     { label: "Feed", href: "/feed" },
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Team Finder", href: "/teams" },
+    ...(user ? [{
+      label: user.role === "mentor" ? "Mentor Panel" : "Mentorship",
+      href: "/mentorship"
+    }] : [])
   ];
 
   return (
