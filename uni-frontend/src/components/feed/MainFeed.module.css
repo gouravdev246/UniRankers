@@ -1049,6 +1049,25 @@
   word-break: break-word;
 }
 
+.commentDeleteBtn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.commentDeleteBtn:hover {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
 /* ── Responsive ── */
 @media (max-width: 1100px) {
   .feedGrid {
@@ -1074,4 +1093,159 @@
   .postImages.single .postImage {
     height: 240px;
   }
+}
+
+.postMenuWrapper {
+  position: relative;
+}
+
+.postDropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+  z-index: 100;
+  min-width: 140px;
+  padding: 4px 0;
+  margin-top: 4px;
+}
+
+.dropdownItemDelete {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: #ef4444;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s;
+  display: block;
+}
+
+.dropdownItemDelete:hover {
+  background: #fef2f2;
+}
+
+.dropdownItemDisabled {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.reportModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.reportModalCard {
+  background: #fff;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 440px;
+  padding: 28px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f0ebe8;
+}
+
+.reportModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.reportModalTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.reportCloseBtn {
+  border: none;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.reportCloseBtn:hover {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.reportForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reportFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reportLabel {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.reportSelect, .reportTextarea {
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #1e293b;
+  outline: none;
+  background: #fff;
+  transition: all 0.2s;
+}
+
+.reportSelect:focus, .reportTextarea:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+}
+
+.reportTextarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.reportSubmitBtn {
+  padding: 11px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.reportSubmitBtn:hover {
+  background: #dc2626;
 }

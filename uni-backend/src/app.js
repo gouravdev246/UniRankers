@@ -17,6 +17,10 @@ import mentorshipRoutes from './routes/mentorship.routes.js';
 import socialRoutes from './routes/social.routes.js';
 import adminRoutes from './routes/admin.routes.js'
 
+import communityRoutes from "./routes/community.routes.js"
+
+import miscellaneousRoutes from "./routes/miscellaneous.routes.js"
+
 const app = express();
 
 
@@ -40,7 +44,8 @@ app.use('/api/v1/team-finder', teamFinderRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/mentorship', mentorshipRoutes);
 app.use('/api/v1/social', socialRoutes);
-
+app.use('/api/v1/community', communityRoutes);
+app.use('/api/v1/miscellaneous', miscellaneousRoutes);
 // app.use('/api/v1/supporter', supporterRoutes);
 app.use('/api/v1/admin', adminRoutes);
 

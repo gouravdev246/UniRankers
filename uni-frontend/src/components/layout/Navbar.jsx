@@ -209,6 +209,7 @@ export default function Navbar() {
 
   const navLinks = [
     { label: "Feed", href: "/feed" },
+    { label: "Community", href: "/community" },
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Team Finder", href: "/teams" },
     ...(user ? [{

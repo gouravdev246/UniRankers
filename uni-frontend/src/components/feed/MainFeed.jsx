@@ -26,6 +26,8 @@ import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import AddIcon from "@mui/icons-material/Add";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ShareIcon from "@mui/icons-material/Share";
 /* ═══════════════════════════════════════════
    HELPER — relative time
    ═══════════════════════════════════════════ */
@@ -266,7 +268,7 @@ function RightSidebar() {
 /* ═══════════════════════════════════════════
    POST CARD
    ═══════════════════════════════════════════ */
-function PostCard({ post }) {
+export function PostCard({ post, onDelete }) {
   const author = post.author || {};
   const authorName = author.name || "Unknown User";
   const authorImg = author.profileimage;
@@ -277,6 +279,83 @@ function PostCard({ post }) {
 
   const [currentUser, setCurrentUser] = useState(null);
   const [liked, setLiked] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState("Spam");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportMsg, setReportMsg] = useState(null);
+
+  const submitReport = async (e) => {
+    e.preventDefault();
+    try {
+      setReportLoading(true);
+      setReportMsg(null);
+      const res = await axios.post(
+        "/api/v1/miscellaneous/report",
+        {
+          reportedUser: author._id || author.id,
+          reportType: reportReason,
+          content: `Post ID: ${post._id}. Details: ${reportDetails}`
+        },
+        { withCredentials: true }
+      );
+      if (res.data.success) {
+        setReportMsg({ type: "success", text: "Post reported successfully. Thank you for making UniRankers safe!" });
+        setTimeout(() => {
+          setShowReportModal(false);
+          setReportDetails("");
+          setReportMsg(null);
+        }, 2000);
+      }
+    } catch (err) {
+      console.error("Report Error:", err);
+      setReportMsg({ type: "error", text: err.response?.data?.message || "Failed to submit report" });
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      const shareUrl = `${window.location.origin}/post/${post._id}`;
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy link:", err);
+    }
+  };
+
+  const isAuthor = currentUser && (
+    (typeof post.author === "string" && (post.author === currentUser.id || post.author === currentUser._id)) ||
+    (typeof post.author === "object" && post.author !== null && (post.author._id === currentUser.id || post.author._id === currentUser._id))
+  );
+  const isAdmin = currentUser?.role === "admin";
+  const canDelete = isAuthor || isAdmin;
+
+  useEffect(() => {
+    if (!showMenu) return;
+    const closeMenu = () => setShowMenu(false);
+    document.addEventListener("click", closeMenu);
+    return () => document.removeEventListener("click", closeMenu);
+  }, [showMenu]);
+
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
+    try {
+      const res = await axios.delete(`/api/v1/posts/posts/${post._id}`, { withCredentials: true });
+      if (res.data.success) {
+        if (onDelete) {
+          onDelete(post._id);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to delete post:", err);
+      alert(err.response?.data?.message || "Failed to delete post. Please try again.");
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -341,6 +420,20 @@ function PostCard({ post }) {
     }
   }
 
+  const handleDeleteComment = async (commentId) => {
+    if (!window.confirm("Are you sure you want to delete this comment?")) return;
+    try {
+      const res = await axios.delete(`/api/v1/comments/delete/${commentId}`, { withCredentials: true });
+      if (res.data.success) {
+        setComments((prev) => prev.filter((c) => c._id !== commentId));
+        setCommentCount((prev) => Math.max(0, prev - 1));
+      }
+    } catch (err) {
+      console.error("Failed to delete comment:", err);
+      alert(err.response?.data?.message || "Failed to delete comment. Please try again.");
+    }
+  };
+
   return (
     <article className={s.postCard}>
       {/* Header */}
@@ -384,9 +477,48 @@ function PostCard({ post }) {
             </div>
           </div>
         </div>
-        <button className={s.postMenuBtn} aria-label="Post options">
-          <MoreHorizIcon fontSize="small" />
-        </button>
+        <div className={s.postMenuWrapper}>
+          <button 
+            className={s.postMenuBtn} 
+            aria-label="Post options"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowMenu(!showMenu);
+            }}
+          >
+            <MoreHorizIcon fontSize="small" />
+          </button>
+          {showMenu && (
+            <div className={s.postDropdown}>
+              {canDelete && (
+                <button 
+                  className={s.dropdownItemDelete}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete();
+                  }}
+                >
+                  Delete Post
+                </button>
+              )}
+              {!isAuthor && (
+                <button 
+                  className={s.dropdownItemDelete}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportModal(true);
+                    setShowMenu(false);
+                  }}
+                >
+                  Report Post
+                </button>
+              )}
+              {!canDelete && isAuthor && (
+                <div className={s.dropdownItemDisabled}>No options available</div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Body */}
@@ -437,6 +569,12 @@ function PostCard({ post }) {
             </span>
             {commentCount}
           </button>
+          <button className={s.actionBtn} onClick={handleShare}>
+            <span className={s.actionIcon} style={{ display: "inline-flex", alignItems: "center" }}>
+              <ShareIcon fontSize="small" />
+            </span>
+            {copied ? "Copied!" : "Share"}
+          </button>
         </div>
 
       </div>
@@ -471,17 +609,102 @@ function PostCard({ post }) {
                     alt={comment.author.name}
                   />
                 </Link>
-                <div className={s.commentContent}>
-                  <Link href={`/user/${comment.author._id || comment.author.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-                    <div className={s.commentAuthor}>{comment.author.name}</div>
-                  </Link>
-                  <div className={s.commentText}>{comment.text}</div>
+                <div className={s.commentContent} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexGrow: 1 }}>
+                  <div>
+                    <Link href={`/user/${comment.author._id || comment.author.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                      <div className={s.commentAuthor}>{comment.author?.name || "User"}</div>
+                    </Link>
+                    <div className={s.commentText}>{comment.text}</div>
+                  </div>
+                  {currentUser && comment.author && (
+                    comment.author._id === currentUser.id ||
+                    comment.author._id === currentUser._id ||
+                    comment.author === currentUser.id ||
+                    comment.author === currentUser._id
+                  ) && (
+                    <button
+                      className={s.commentDeleteBtn}
+                      onClick={() => handleDeleteComment(comment._id)}
+                      title="Delete Comment"
+                      aria-label="Delete Comment"
+                    >
+                      <DeleteIcon style={{ fontSize: 16 }} />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      {/* Report Modal */}
+      {showReportModal && (
+        <div 
+          className={s.reportModalOverlay} 
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className={s.reportModalCard}>
+            <div className={s.reportModalHeader}>
+              <h3 className={s.reportModalTitle}>Report Post</h3>
+              <button 
+                type="button" 
+                className={s.reportCloseBtn} 
+                onClick={() => setShowReportModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={submitReport} className={s.reportForm}>
+              <div className={s.reportFormGroup}>
+                <label className={s.reportLabel}>Reason for Reporting</label>
+                <select 
+                  className={s.reportSelect}
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                >
+                  <option value="Spam">Spam / Advertising</option>
+                  <option value="Harassment">Harassment or Hate Speech</option>
+                  <option value="Inappropriate Content">Inappropriate Content</option>
+                  <option value="Plagiarism">Plagiarism / Copied Work</option>
+                  <option value="Other">Other Reason</option>
+                </select>
+              </div>
+
+              <div className={s.reportFormGroup}>
+                <label className={s.reportLabel}>Additional Details (Optional)</label>
+                <textarea
+                  className={s.reportTextarea}
+                  placeholder="Explain why this post is inappropriate..."
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                />
+              </div>
+
+              {reportMsg && (
+                <div style={{
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  fontSize: "12.5px",
+                  fontWeight: "600",
+                  background: reportMsg.type === "success" ? "#d1fae5" : "#fee2e2",
+                  color: reportMsg.type === "success" ? "#065f46" : "#991b1b"
+                }}>
+                  {reportMsg.text}
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                className={s.reportSubmitBtn}
+                disabled={reportLoading}
+              >
+                {reportLoading ? "Submitting Report..." : "Submit Report"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
@@ -556,6 +779,10 @@ export default function MainFeed() {
     if (page < totalPages) setPage((p) => p + 1);
   };
 
+  const handlePostDeleted = (deletedPostId) => {
+    setPosts((prev) => prev.filter((p) => p._id !== deletedPostId));
+  };
+
   const tabs = ["For You", "LPU Community",];
 
   return (
@@ -605,7 +832,7 @@ export default function MainFeed() {
           ) : (
             <>
               {posts.map((post) => (
-                <PostCard key={post._id} post={post} />
+                <PostCard key={post._id} post={post} onDelete={handlePostDeleted} />
               ))}
               {page < totalPages && (
                 <div className={s.loadMore}>
