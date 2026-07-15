@@ -609,6 +609,14 @@
 }
 
 @media (max-width: 600px) {
+  .container {
+    padding: 10px 16px 80px;
+  }
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
   .bookingCard {
     flex-direction: column;
     align-items: flex-start;

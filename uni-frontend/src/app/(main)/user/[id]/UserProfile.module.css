@@ -553,6 +553,9 @@
 }
 
 @media (max-width: 600px) {
+  .container {
+    padding: 10px 16px 80px !important;
+  }
   .avatarSection {
     flex-direction: column;
     align-items: center;
@@ -566,6 +569,22 @@
   .nameRow {
     justify-content: center;
   }
+  
+  /* Horizontal scroll tabs for profile sections */
+  .tabsContainer {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabsContainer::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex-shrink: 0;
+  }
+  
   .academicGrid {
     grid-template-columns: 1fr;
     gap: 20px;

@@ -820,6 +820,9 @@
 }
 
 @media (max-width: 640px) {
+  .container {
+    padding: 24px 16px 80px;
+  }
   .headerSection {
     flex-direction: column;
     align-items: stretch;

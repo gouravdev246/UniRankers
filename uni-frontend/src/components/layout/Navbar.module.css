@@ -501,6 +501,10 @@
   to { transform: rotate(360deg); }
 }
 
+.mobileBottomNav {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .navbar {
     padding: 0 16px;
@@ -511,5 +515,55 @@
   .notifDropdown {
     right: -80px;
     width: 300px;
+  }
+  .mobileBottomNav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(240, 235, 232, 0.8);
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.04);
+    padding: 0 8px;
+  }
+  .mobileNavLink {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100%;
+    width: 20%;
+  }
+  .mobileNavLink:hover {
+    color: #ef4444;
+  }
+  .mobileActiveLink {
+    color: #ef4444;
+  }
+  .mobileNavIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+  .mobileActiveLink .mobileNavIcon {
+    transform: translateY(-2px);
+  }
+  .mobileNavLabel {
+    font-size: 10px;
+    letter-spacing: -0.2px;
   }
 }

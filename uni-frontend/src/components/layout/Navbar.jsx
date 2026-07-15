@@ -4,6 +4,11 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import s from "./Navbar.module.css";
+import HomeIcon from "@mui/icons-material/Home";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import PeopleIcon from "@mui/icons-material/People";
+import SchoolIcon from "@mui/icons-material/School";
 
 /* ═══════════════════════════════════════════
    HELPER — relative time
@@ -218,6 +223,18 @@ export default function Navbar() {
     }] : [])
   ];
 
+  const mobileNavLinks = [
+    { label: "Feed", href: "/feed", icon: <HomeIcon fontSize="medium" /> },
+    { label: "Community", href: "/community", icon: <ChatBubbleOutlineIcon fontSize="medium" /> },
+    { label: "Rankings", href: "/leaderboard", icon: <EmojiEventsIcon fontSize="medium" /> },
+    { label: "Teams", href: "/teams", icon: <PeopleIcon fontSize="medium" /> },
+    {
+      label: user?.role === "mentor" ? "Mentor" : "Mentoring",
+      href: "/mentorship",
+      icon: <SchoolIcon fontSize="medium" />,
+    },
+  ];
+
   return (
     <nav className={s.navbar}>
       <div className={s.navContainer}>
@@ -415,6 +432,23 @@ export default function Navbar() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <div className={s.mobileBottomNav}>
+        {mobileNavLinks.map((link) => {
+          const isActive = pathname === link.href || pathname?.startsWith(link.href + "/");
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`${s.mobileNavLink} ${isActive ? s.mobileActiveLink : ""}`}
+            >
+              <span className={s.mobileNavIcon}>{link.icon}</span>
+              <span className={s.mobileNavLabel}>{link.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

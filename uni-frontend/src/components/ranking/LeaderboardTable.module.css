@@ -450,7 +450,7 @@
     gap: 16px;
   }
   .rank1Card {
-    order: -1; /* Keep rank 1 at the top in vertical stack */
+    order: -1;
   }
   .filterRow {
     flex-direction: column;
@@ -458,5 +458,93 @@
   }
   .searchBox {
     min-width: unset;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 24px 16px 80px;
+  }
+  .podiumContainer {
+    grid-template-columns: 1fr 1.2fr 1fr !important;
+    gap: 8px !important;
+    padding: 12px 0;
+    margin-bottom: 24px;
+  }
+  .podiumCard {
+    padding: 16px 8px !important;
+    border-radius: 16px !important;
+  }
+  .rank1Card {
+    padding: 20px 10px !important;
+  }
+  .avatar {
+    width: 44px !important;
+    height: 44px !important;
+    border-width: 2px !important;
+  }
+  .avatarLarge {
+    width: 56px !important;
+    height: 56px !important;
+    border-width: 3px !important;
+  }
+  .crown {
+    font-size: 18px !important;
+    top: -14px !important;
+  }
+  .badge {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 9px !important;
+    bottom: -2px !important;
+  }
+  .podiumName {
+    font-size: 12.5px !important;
+  }
+  .podiumScore {
+    font-size: 14.5px !important;
+  }
+  .podiumUni, .podiumYear, .podiumScoreLabel {
+    display: none !important;
+  }
+  
+  /* Horizontal scroll tabs */
+  .tabs {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  
+  /* Compact Table Cells */
+  .th, .td {
+    padding: 12px 8px !important;
+  }
+  .tableAvatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .name {
+    font-size: 13.5px !important;
+  }
+  .scoreCell {
+    font-size: 14.5px !important;
+  }
+  
+  /* Hide Columns */
+  .th:nth-child(3),
+  .td:nth-child(3),
+  .th:nth-child(4),
+  .td:nth-child(4) {
+    display: none !important;
   }
 }

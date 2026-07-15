@@ -862,6 +862,15 @@ export default function MainFeed() {
           onClose={() => setShowPostForm(false)}
         />
       )}
+
+      {/* Floating Action Button for Mobile Posting */}
+      <button 
+        className={s.mobileFab}
+        onClick={() => setShowPostForm(true)}
+        aria-label="Create Post"
+      >
+        <AddIcon style={{ fontSize: 24 }} />
+      </button>
     </div>
   );
 }
