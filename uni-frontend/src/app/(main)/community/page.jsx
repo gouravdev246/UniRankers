@@ -138,7 +138,8 @@ export default function CommunityPage() {
         {
           reportedUser: reportedUserId,
           reportType: reportReason,
-          content: `[Community Post Report] Post ID: ${reportingPost._id}. Details: ${reportDetails}`
+          content: `[Community Post Report] Post ID: ${reportingPost._id}. Details: ${reportDetails}`,
+          count: 1,
         },
         { withCredentials: true }
       );

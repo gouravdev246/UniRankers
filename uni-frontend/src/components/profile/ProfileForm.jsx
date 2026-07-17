@@ -174,7 +174,7 @@ function PersonalInfoTab({ form, setField }) {
                 />
               </div>
               <div className={s.field}>
-                <label className={s.fieldLabel}>Username</label>
+                <label className={s.fieldLabel}>Registration ID</label>
                 <input
                   className={s.fieldInput}
                   value={form.regID}
@@ -551,6 +551,20 @@ export default function ProfileForm() {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [rankData, setRankData] = useState(null);
+  const [showPrompt, setShowPrompt] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      if (localStorage.getItem("promptProfileUpdate") === "true") {
+        setShowPrompt(true);
+      }
+    }
+  }, []);
+
+  const dismissPrompt = () => {
+    localStorage.removeItem("promptProfileUpdate");
+    setShowPrompt(false);
+  };
 
   /* Form state — mirrors User model fields */
   const [form, setForm] = useState({
@@ -674,6 +688,8 @@ export default function ProfileForm() {
         localStorage.setItem("user", JSON.stringify(data.user));
         setRawUser(data.user);
         window.dispatchEvent(new Event("userUpdate")); // Sync Navbar avatar & details instantly
+        localStorage.removeItem("promptProfileUpdate");
+        setShowPrompt(false);
       }
 
       // Sync coding stats in the background asynchronously ONLY if the username was updated
@@ -769,6 +785,15 @@ export default function ProfileForm() {
 
         {/* Center — Form */}
         <main className={s.centerCol}>
+          {showPrompt && (
+            <div className={s.promptBanner}>
+              <span className={s.promptText}>
+                <strong>✨ Setup Checklist:</strong> Since you signed up using Google, please verify your details. Ensure your <strong>Full Name</strong>, <strong>Registration ID (Reg ID)</strong>, <strong>Branch (Department)</strong>, <strong>Year</strong>, and <strong>Semester</strong> are filled correctly to calculate your ranks!
+              </span>
+              <button type="button" className={s.dismissBtn} onClick={dismissPrompt}>✕</button>
+            </div>
+          )}
+
           {/* Page header */}
           <div className={s.pageHeader}>
             <div>

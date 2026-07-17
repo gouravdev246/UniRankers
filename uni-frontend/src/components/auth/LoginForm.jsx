@@ -1,9 +1,10 @@
 "use client";
 
-import { useState  ,useEffect} from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Script from "next/script";
 import s from "./Auth.module.css";
 
 export default function LoginForm() {
@@ -22,6 +23,66 @@ export default function LoginForm() {
       }
     }
   }, [router]);
+
+  const handleGoogleResponse = async (googleResponse) => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await axios.post("/api/v1/auth/google", {
+        token: googleResponse.credential,
+      });
+
+      if (response.data?.user) {
+        // Save user state locally
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+        // Notify Navbar of user update
+        window.dispatchEvent(new Event("userUpdate"));
+
+        // If the user is new or has a temporary Google registration ID (starts with G-)
+        if (response.data.isNewUser || response.data.user.regID?.startsWith("G-")) {
+          localStorage.setItem("promptProfileUpdate", "true");
+          router.push("/profile");
+        } else {
+          router.push("/feed");
+        }
+        router.refresh();
+      }
+    } catch (err) {
+      console.error("Google Login Error:", err);
+      setError(
+        err.response?.data?.message || "Google authentication failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const initGoogle = () => {
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+          callback: handleGoogleResponse,
+        });
+        window.google.accounts.id.renderButton(
+          document.getElementById("google-signin-btn"),
+          { theme: "outline", size: "large", width: "100%" }
+        );
+      }
+    };
+
+    if (window.google) {
+      initGoogle();
+    } else {
+      const checkInterval = setInterval(() => {
+        if (window.google) {
+          initGoogle();
+          clearInterval(checkInterval);
+        }
+      }, 100);
+      return () => clearInterval(checkInterval);
+    }
+  }, [loading]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -61,6 +122,7 @@ export default function LoginForm() {
 
   return (
     <div className={s.authPage}>
+      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
       <div className={s.authContainer}>
         {/* Left Side Info Panel */}
         <div className={s.banner}>
@@ -156,6 +218,12 @@ export default function LoginForm() {
               )}
             </button>
           </form>
+
+          <div className={s.divider}>or</div>
+
+          <div className={s.googleBtnWrapper}>
+            <div id="google-signin-btn"></div>
+          </div>
 
           <p className={s.footerText}>
             Don't have an account?{" "}

@@ -231,8 +231,10 @@ export const googleLogin = async (req, res) => {
         const payload = ticket.getPayload();
         const { email, name, picture, sub: googleId } = payload;
 
+        let isNewUser = false;
         let user = await User.findOne({ email });
         if (!user) {
+            isNewUser = true;
             user = await User.create({
                 name,
                 email,
@@ -258,12 +260,14 @@ export const googleLogin = async (req, res) => {
 
         return res.status(200).json({
             message: "Google login successful",
+            isNewUser,
             user: {
                 id: user._id,
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                profileimage: user.profileimage
+                profileimage: user.profileimage,
+                regID: user.regID
             }
         });
 

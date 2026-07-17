@@ -435,21 +435,23 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className={s.mobileBottomNav}>
-        {mobileNavLinks.map((link) => {
-          const isActive = pathname === link.href || pathname?.startsWith(link.href + "/");
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`${s.mobileNavLink} ${isActive ? s.mobileActiveLink : ""}`}
-            >
-              <span className={s.mobileNavIcon}>{link.icon}</span>
-              <span className={s.mobileNavLabel}>{link.label}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {user && (
+        <div className={s.mobileBottomNav}>
+          {mobileNavLinks.map((link) => {
+            const isActive = pathname === link.href || pathname?.startsWith(link.href + "/");
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`${s.mobileNavLink} ${isActive ? s.mobileActiveLink : ""}`}
+              >
+                <span className={s.mobileNavIcon}>{link.icon}</span>
+                <span className={s.mobileNavLabel}>{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </nav>
   );
 }

@@ -587,14 +587,42 @@
   opacity: .18;
 }
 
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1) translateY(-50%); opacity: 0.6; }
+  50% { transform: scale(1.12) translateY(-47%); opacity: 0.95; }
+}
+
+.glowOrb {
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  right: -80px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.1) 0%, rgba(254, 245, 240, 0) 70%);
+  z-index: 0;
+  pointer-events: none;
+  animation: pulseGlow 10s ease-in-out infinite;
+}
+
+.headlineAccent {
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
 /* ───── Responsive ───── */
 @media (max-width: 1100px) {
   .hero {
-    padding: 60px 32px 48px;
+    padding: 80px 32px 60px;
   }
   .heroInner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 40px;
   }
   .heroLeft {
     flex: none;
@@ -606,35 +634,56 @@
     width: 100%;
   }
   .headline {
-    font-size: 40px;
+    font-size: 44px;
   }
 }
 
 @media (max-width: 768px) {
   .hero {
-    padding: 40px 20px 36px;
+    padding: 40px 16px 100px !important; /* Ensure ample padding bottom so floating nav bar never overlaps content */
     min-height: auto;
   }
   .headline {
-    font-size: 32px;
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+  .subtext {
+    font-size: 15.5px;
+    margin-bottom: 24px;
   }
   .dashSidebar,
   .dashStats {
     display: none;
   }
   .dashboardCard {
-    border-radius: 14px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
   }
   .ctaRow {
     flex-direction: column;
     width: 100%;
+    gap: 12px;
   }
   .ctaPrimary,
   .ctaSecondary {
     width: 100%;
     justify-content: center;
+    padding: 12px 24px;
+    font-size: 15px;
+    border-radius: 12px;
   }
   .floatingShape {
     display: none;
+  }
+  .badge {
+    padding: 5px 12px 5px 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .badgeIcon {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
   }
 }
