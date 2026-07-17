@@ -4,7 +4,7 @@ const nextConfig = {
   reactCompiler: true, 
 
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL || "http://localhost:5001";
+    const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:5001";
     return [
       {
         // FIX: Added '/' before :path* to ensure correct path matching

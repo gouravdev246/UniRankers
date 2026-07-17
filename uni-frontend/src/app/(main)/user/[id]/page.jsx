@@ -17,6 +17,7 @@ import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
 import ArticleIcon from "@mui/icons-material/Article";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import CloseIcon from "@mui/icons-material/Close";
+import ForumIcon from "@mui/icons-material/Forum";
 
 function timeAgo(date) {
   const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
@@ -44,6 +45,20 @@ export default function UserProfileView({ params }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("Overview");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        try {
+          setCurrentUser(JSON.parse(storedUser));
+        } catch (e) {
+          console.error("Error loading user in profile page:", e);
+        }
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
@@ -147,6 +162,8 @@ export default function UserProfileView({ params }) {
     { label: "Portfolio", url: profile.socialprofiles?.[4], icon: <LanguageIcon fontSize="small" /> },
   ].filter(link => !!link.url);
 
+  const isSelf = currentUser && (currentUser.id === userId || currentUser._id === userId);
+
   return (
     <div className={s.container}>
       {/* Upper Profile Banner Card */}
@@ -174,6 +191,15 @@ export default function UserProfileView({ params }) {
               <div className={s.uniText}>{uni}</div>
             </div>
           </div>
+          {!isSelf && currentUser && (
+            <Link 
+              href={`/chat?user_id=${userId}&name=${encodeURIComponent(name)}`} 
+              className={s.msgBtn}
+            >
+              <span className={s.msgBtnIcon}><ForumIcon fontSize="small" /></span>
+              Send Message
+            </Link>
+          )}
         </div>
 
         {profile.bio && (

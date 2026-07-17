@@ -340,8 +340,8 @@ export default function CommunityPage() {
 
       {/* Global Report Modal */}
       {reportingPost && (
-        <div className={s.reportModalOverlay} onClick={(e) => e.stopPropagation()}>
-          <div className={s.reportModalCard}>
+        <div className={s.reportModalOverlay} onClick={() => setReportingPost(null)}>
+          <div className={s.reportModalCard} onClick={(e) => e.stopPropagation()}>
             <div className={s.reportModalHeader}>
               <h3 className={s.reportModalTitle}>Report Community Post</h3>
               <button

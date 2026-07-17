@@ -17,7 +17,8 @@ const requiredEnv = [
     'CLOUDINARY_API_SECRET' ,
     'GITHUB_TOKEN',
     'NEBIUS_API_KEY' ,
-    'REDIS_URL'
+    'REDIS_URL',
+    'STREAM_API_KEY'
 ];
 
 // Check for missing required variables
@@ -26,6 +27,11 @@ requiredEnv.forEach((key) => {
         console.warn(`[WARNING]: Environment variable ${key} is missing.`);
     }
 });
+
+const hasStreamSecret = process.env.STREAM_API_SECRET || process.env.STREAM_SECRET_KEY || process.env.STREAM_API_SECRECT;
+if (!hasStreamSecret) {
+    console.warn(`[WARNING]: Environment variable STREAM_API_SECRET is missing.`);
+}
 
 export const ENV = {
     PORT: process.env.PORT || 5001,
@@ -48,4 +54,6 @@ export const ENV = {
 
     GITHUB_TOKEN : process.env.GITHUB_TOKEN ,
     NEBIUS_API_KEY : process.env.NEBIUS_API_KEY ,
+    STREAM_API_KEY: process.env.STREAM_API_KEY,
+    STREAM_API_SECRET: process.env.STREAM_API_SECRET || process.env.STREAM_SECRET_KEY || process.env.STREAM_API_SECRECT,
 };

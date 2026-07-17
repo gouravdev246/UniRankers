@@ -138,7 +138,7 @@ function RightSidebar() {
     { name: "Open Source", posts: "512 posts" },
   ];
 
-  const [suggested , setSuggested ] = useState([]);
+  const [suggested, setSuggested] = useState([]);
 
   const events = [
     {
@@ -161,7 +161,7 @@ function RightSidebar() {
 
   useEffect(() => {
     const getSuggested = async () => {
-      const response = await axios.get("/api/v1/users/recommendations" , {} , {withCredentials:true})
+      const response = await axios.get("/api/v1/users/recommendations", {}, { withCredentials: true })
       setSuggested(response.data);
     };
     getSuggested();
@@ -478,8 +478,8 @@ export function PostCard({ post, onDelete }) {
           </div>
         </div>
         <div className={s.postMenuWrapper}>
-          <button 
-            className={s.postMenuBtn} 
+          <button
+            className={s.postMenuBtn}
             aria-label="Post options"
             onClick={(e) => {
               e.stopPropagation();
@@ -491,7 +491,7 @@ export function PostCard({ post, onDelete }) {
           {showMenu && (
             <div className={s.postDropdown}>
               {canDelete && (
-                <button 
+                <button
                   className={s.dropdownItemDelete}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -502,7 +502,7 @@ export function PostCard({ post, onDelete }) {
                 </button>
               )}
               {!isAuthor && (
-                <button 
+                <button
                   className={s.dropdownItemDelete}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -622,15 +622,15 @@ export function PostCard({ post, onDelete }) {
                     comment.author === currentUser.id ||
                     comment.author === currentUser._id
                   ) && (
-                    <button
-                      className={s.commentDeleteBtn}
-                      onClick={() => handleDeleteComment(comment._id)}
-                      title="Delete Comment"
-                      aria-label="Delete Comment"
-                    >
-                      <DeleteIcon style={{ fontSize: 16 }} />
-                    </button>
-                  )}
+                      <button
+                        className={s.commentDeleteBtn}
+                        onClick={() => handleDeleteComment(comment._id)}
+                        title="Delete Comment"
+                        aria-label="Delete Comment"
+                      >
+                        <DeleteIcon style={{ fontSize: 16 }} />
+                      </button>
+                    )}
                 </div>
               </div>
             ))}
@@ -640,16 +640,16 @@ export function PostCard({ post, onDelete }) {
 
       {/* Report Modal */}
       {showReportModal && (
-        <div 
-          className={s.reportModalOverlay} 
+        <div
+          className={s.reportModalOverlay}
           onClick={(e) => e.stopPropagation()}
         >
           <div className={s.reportModalCard}>
             <div className={s.reportModalHeader}>
               <h3 className={s.reportModalTitle}>Report Post</h3>
-              <button 
-                type="button" 
-                className={s.reportCloseBtn} 
+              <button
+                type="button"
+                className={s.reportCloseBtn}
                 onClick={() => setShowReportModal(false)}
               >
                 ✕
@@ -658,7 +658,7 @@ export function PostCard({ post, onDelete }) {
             <form onSubmit={submitReport} className={s.reportForm}>
               <div className={s.reportFormGroup}>
                 <label className={s.reportLabel}>Reason for Reporting</label>
-                <select 
+                <select
                   className={s.reportSelect}
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
@@ -694,8 +694,8 @@ export function PostCard({ post, onDelete }) {
                 </div>
               )}
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className={s.reportSubmitBtn}
                 disabled={reportLoading}
               >
@@ -799,18 +799,20 @@ export default function MainFeed() {
           <div className={s.feedTabs}>
             <div className={s.tabList}>
               {tabs.map((t) => (
-                <button
+                <Link
                   key={t}
+                  href={t === "LPU Community" ? "/community" : "/feed"}
                   className={`${s.tab} ${activeTab === t ? s.active : ""}`}
                   onClick={() => setActiveTab(t)}
+
                 >
                   {t}
-                </button>
+                </Link>
               ))}
             </div>
-            <button className={s.sortBtn} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+            {/* <button className={s.sortBtn} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
               Sort by: Latest <KeyboardArrowDownIcon fontSize="small" />
-            </button>
+            </button> */}
           </div>
 
           {/* Posts */}
@@ -864,7 +866,7 @@ export default function MainFeed() {
       )}
 
       {/* Floating Action Button for Mobile Posting */}
-      <button 
+      <button
         className={s.mobileFab}
         onClick={() => setShowPostForm(true)}
         aria-label="Create Post"

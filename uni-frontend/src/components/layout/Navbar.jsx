@@ -9,6 +9,7 @@ import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import PeopleIcon from "@mui/icons-material/People";
 import SchoolIcon from "@mui/icons-material/School";
+import ForumIcon from "@mui/icons-material/Forum";
 
 /* ═══════════════════════════════════════════
    HELPER — relative time
@@ -215,6 +216,7 @@ export default function Navbar() {
   const navLinks = [
     { label: "Feed", href: "/feed" },
     { label: "Community", href: "/community" },
+    { label: "Chat", href: "/chat" },
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Team Finder", href: "/teams" },
     ...(user ? [{
@@ -226,6 +228,7 @@ export default function Navbar() {
   const mobileNavLinks = [
     { label: "Feed", href: "/feed", icon: <HomeIcon fontSize="medium" /> },
     { label: "Community", href: "/community", icon: <ChatBubbleOutlineIcon fontSize="medium" /> },
+    { label: "Chat", href: "/chat", icon: <ForumIcon fontSize="medium" /> },
     { label: "Rankings", href: "/leaderboard", icon: <EmojiEventsIcon fontSize="medium" /> },
     { label: "Teams", href: "/teams", icon: <PeopleIcon fontSize="medium" /> },
     {

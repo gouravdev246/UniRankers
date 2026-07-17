@@ -593,3 +593,33 @@
     grid-template-columns: 1fr;
   }
 }
+
+.msgBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  transition: all 0.2s ease;
+  margin-bottom: 10px;
+  text-decoration: none;
+}
+
+.msgBtn:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
+}
+
+.msgBtnIcon {
+  display: flex;
+  align-items: center;
+}
+
