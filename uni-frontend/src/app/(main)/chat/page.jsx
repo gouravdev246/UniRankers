@@ -7,6 +7,7 @@ import {
   Chat, 
   ChannelList, 
   Channel, 
+  ChannelListItem,
   Window, 
   ChannelHeader, 
   MessageList, 
@@ -31,6 +32,13 @@ function ChatInner({ currentUser }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { client, channel: activeChannel, setActiveChannel } = useChatContext();
+  const sidebarRef = useRef(null);
+  const chatAreaRef = useRef(null);
+  const channelByCidRef = useRef(new Map());
+  const channelsRef = useRef([]);
+
+  // Ref to track handled redirections to prevent race conditions/double triggers
+  const handledRedirection = useRef(null);
 
   // Modal states for creating DMs
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -40,40 +48,68 @@ function ChatInner({ currentUser }) {
 
   // Mobile layout state: "list" (show channels) vs "chat" (show active channel window)
   const [mobileView, setMobileView] = useState("list");
+  const chatDebug = searchParams.get("chat_debug") === "1";
 
-  // Keep mobile view updated when active channel changes
-  useEffect(() => {
-    if (activeChannel) {
-      setMobileView("chat");
-    } else {
-      setMobileView("list");
-    }
-  }, [activeChannel]);
+  const logChatDebug = useCallback((event, details = {}) => {
+    if (!chatDebug) return;
+    console.info("[chat-debug]", event, {
+      activeChannelCid: activeChannel?.cid,
+      mobileView,
+      viewport: typeof window !== "undefined" ? {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      } : undefined,
+      ...details,
+    });
+  }, [activeChannel?.cid, chatDebug, mobileView]);
+
+  const getElementSnapshot = useCallback((element) => {
+    if (!element || typeof window === "undefined") return null;
+
+    const rect = element.getBoundingClientRect();
+    const styles = window.getComputedStyle(element);
+
+    return {
+      display: styles.display,
+      height: Math.round(rect.height),
+      left: Math.round(rect.left),
+      overflow: styles.overflow,
+      position: styles.position,
+      visibility: styles.visibility,
+      width: Math.round(rect.width),
+    };
+  }, []);
 
   // Handle URL query redirection for direct messaging (e.g. ?user_id=...&name=...)
   useEffect(() => {
     if (!client || !currentUser) return;
 
     const targetUserId = searchParams.get("user_id");
+    if (!targetUserId || handledRedirection.current === targetUserId) return;
 
-    if (targetUserId) {
-      const startDM = async () => {
-        try {
-          const channel = client.channel("messaging", {
-            members: [client.userID, targetUserId],
-          });
-          await channel.watch();
-          await setActiveChannel(channel);
-          setMobileView("chat");
-          
-          // Clear query params to prevent re-triggering
-          router.replace("/chat");
-        } catch (err) {
-          console.error("Error creating DM from query params:", err);
-        }
-      };
-      startDM();
-    }
+    // Mark as handled immediately to block parallel effects
+    handledRedirection.current = targetUserId;
+
+    const startDM = async () => {
+      try {
+        // Ensure the target user exists in Stream Chat before creating the channel
+        await axios.post(`/api/v1/chat/ensure-user/${targetUserId}`, {}, { withCredentials: true });
+
+        const channel = client.channel("messaging", {
+          members: [client.userID, targetUserId],
+        });
+        await channel.watch();
+        setActiveChannel(channel);
+        setMobileView("chat");
+        logChatDebug("query-dm-selected", { channelCid: channel.cid, targetUserId });
+        
+        // Clear query params to prevent re-triggering
+        router.replace(chatDebug ? "/chat?chat_debug=1" : "/chat");
+      } catch (err) {
+        console.error("Error creating DM from query params:", err);
+      }
+    };
+    startDM();
   }, [client, currentUser, searchParams, router, setActiveChannel]);
 
   // Query users for direct message search
@@ -109,32 +145,146 @@ function ChatInner({ currentUser }) {
   // Start DM channel with selected user
   const handleStartChat = async (targetUser) => {
     try {
+      // Ensure the target user exists in Stream Chat before creating the channel
+      await axios.post(`/api/v1/chat/ensure-user/${targetUser.id}`, {}, { withCredentials: true });
+
       const channel = client.channel("messaging", {
         members: [client.userID, targetUser.id],
       });
       await channel.watch();
-      await setActiveChannel(channel);
+      setActiveChannel(channel);
       setIsSearchOpen(false);
       setSearchQuery("");
       setSearchResults([]);
       setMobileView("chat");
+      logChatDebug("new-dm-selected", { channelCid: channel.cid, targetUserId: targetUser.id });
     } catch (err) {
       console.error("Failed to start chat with user:", err);
       alert("Failed to initiate chat. Please try again.");
     }
   };
 
-  const channelFilters = useMemo(() => ({
-    members: { $in: [client.userID] },
-  }), [client.userID]);
+  const channelFilters = useMemo(() => {
+    const id = currentUser.id || currentUser._id;
+    return {
+      type: 'messaging',
+      members: { $in: [id] },
+    };
+  }, [currentUser, client?.userID]);
 
   const channelSort = useMemo(() => ({ last_message_at: -1 }), []);
+
+  const handleChannelPreviewSelect = useCallback((channel, event) => {
+    logChatDebug("channel-preview-select", {
+      channelCid: channel.cid,
+      eventType: event?.type,
+      currentTargetClass: event?.currentTarget?.className,
+      targetTag: event?.target?.tagName,
+      targetClass: event?.target?.className,
+    });
+    setActiveChannel(channel);
+    setMobileView("chat");
+  }, [logChatDebug, setActiveChannel]);
+
+  const handleMobileBack = useCallback((event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    logChatDebug("mobile-back");
+    setMobileView("list");
+  }, [logChatDebug]);
+
+  const handleSidebarPointerCapture = useCallback((event) => {
+    const channelButton = event.target?.closest?.("[data-testid='channel-list-item-button']");
+    const channelContainer = event.target?.closest?.(".str-chat__channel-list-item-container");
+    const channelWrapper = event.target?.closest?.("[data-channel-cid]");
+    const channelRows = sidebarRef.current
+      ? Array.from(sidebarRef.current.querySelectorAll("[data-channel-cid]"))
+      : [];
+    const rowAtPointer = channelRows.find((row) => {
+      const rect = row.getBoundingClientRect();
+
+      return (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      );
+    });
+    const channelCid = channelWrapper?.dataset?.channelCid || rowAtPointer?.dataset?.channelCid;
+
+    logChatDebug("sidebar-pointer-capture", {
+      eventType: event.type,
+      pointerType: event.pointerType,
+      clientX: Math.round(event.clientX),
+      clientY: Math.round(event.clientY),
+      targetTag: event.target?.tagName,
+      targetClass: event.target?.className,
+      channelButtonFound: Boolean(channelButton),
+      channelButtonClass: channelButton?.className,
+      channelContainerFound: Boolean(channelContainer),
+      channelCid,
+      rowAtPointerFound: Boolean(rowAtPointer),
+      rowCount: channelRows.length,
+      rowRects: channelRows.slice(0, 5).map((row) => {
+        const rect = row.getBoundingClientRect();
+
+        return {
+          channelCid: row.dataset.channelCid,
+          height: Math.round(rect.height),
+          left: Math.round(rect.left),
+          top: Math.round(rect.top),
+          width: Math.round(rect.width),
+        };
+      }),
+    });
+
+    if (channelCid && event.type === "pointerup") {
+      const channel =
+        channelByCidRef.current.get(channelCid) ||
+        channelsRef.current.find((item) => item.cid === channelCid);
+
+      if (channel) {
+        logChatDebug("sidebar-pointer-fallback-select", { channelCid });
+        handleChannelPreviewSelect(channel, event);
+      } else {
+        logChatDebug("sidebar-pointer-fallback-missing-channel", {
+          channelCid,
+          storedChannelCids: channelsRef.current.map((item) => item.cid),
+        });
+      }
+    }
+  }, [handleChannelPreviewSelect, logChatDebug]);
+
+  useEffect(() => {
+    logChatDebug("layout-state", {
+      chatArea: getElementSnapshot(chatAreaRef.current),
+      sidebar: getElementSnapshot(sidebarRef.current),
+    });
+  }, [activeChannel, getElementSnapshot, logChatDebug, mobileView]);
+
+  const renderChannels = useCallback((channels) => {
+    channelsRef.current = channels;
+    channelByCidRef.current = new Map(channels.map((channel) => [channel.cid, channel]));
+
+    return channels.map((channel) => (
+      <div key={channel.cid} data-channel-cid={channel.cid}>
+        <ChannelListItem
+          channel={channel}
+          onSelect={(event) => handleChannelPreviewSelect(channel, event)}
+        />
+      </div>
+    ));
+  }, [handleChannelPreviewSelect]);
 
   return (
     <div className={s.chatLayout}>
       
       {/* Sidebar Area */}
-      <div className={`${s.sidebar} ${mobileView === "chat" ? s.hiddenMobile : ""}`}>
+      <div
+        ref={sidebarRef}
+        className={`${s.sidebar} ${mobileView === "chat" ? s.hiddenMobile : ""}`}
+        onPointerUpCapture={handleSidebarPointerCapture}
+      >
         <div className={s.sidebarHeader}>
           <div className={s.headerTitleGroup}>
             <ForumIcon className={s.headerIcon} />
@@ -154,24 +304,29 @@ function ChatInner({ currentUser }) {
           <ChannelList
             filters={channelFilters}
             sort={channelSort}
-            setActiveChannelOnMount={true}
+            renderChannels={renderChannels}
+            setActiveChannelOnMount={false}
           />
         </div>
       </div>
 
       {/* Active Chat Area */}
-      <div className={`${s.chatArea} ${mobileView === "list" ? s.hiddenMobile : ""}`}>
+      <div ref={chatAreaRef} className={`${s.chatArea} ${mobileView === "list" ? s.hiddenMobile : ""}`}>
+        {chatDebug && (
+          <div className={s.debugBadge}>
+            view: {mobileView} | channel: {activeChannel?.cid || "none"}
+          </div>
+        )}
         {activeChannel ? (
-          <Channel>
+          <Channel channel={activeChannel}>
             <Window>
               <div className={s.mobileChatHeader}>
                 <button 
+                  type="button"
                   className={s.backBtn}
-                  onClick={() => {
-                    setMobileView("list");
-                    // Deselect active channel to show list on mobile
-                    setActiveChannel(undefined);
-                  }}
+                  onClick={handleMobileBack}
+                  onPointerUp={handleMobileBack}
+                  aria-label="Back to conversations"
                 >
                   <ArrowBackIcon />
                 </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import s from "../../app/(main)/mentorship/Mentorship.module.css";
 
@@ -15,6 +16,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 
 export default function MentorDirectory() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("browse"); // "browse" or "sessions"
   
   // Mentor Directory State
@@ -259,21 +261,27 @@ export default function MentorDirectory() {
                   <div key={mentor._id} className={s.mentorCard}>
                     <div>
                       <div className={s.cardHeader}>
-                        {profileimage ? (
-                          <img src={profileimage} alt={name} className={s.avatar} />
-                        ) : (
-                          <div className={s.avatar} style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: "20px",
-                            color: "#475569",
-                            background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-                            fontWeight: "700"
-                          }}>
-                            {getInitials(name)}
-                          </div>
-                        )}
+                        <div
+                          style={{ cursor: "pointer" }}
+                          onClick={() => router.push(`/user/${userDetails._id || userDetails.id}`)}
+                          title={`View ${name}'s profile`}
+                        >
+                          {profileimage ? (
+                            <img src={profileimage} alt={name} className={s.avatar} />
+                          ) : (
+                            <div className={s.avatar} style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "20px",
+                              color: "#475569",
+                              background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                              fontWeight: "700"
+                            }}>
+                              {getInitials(name)}
+                            </div>
+                          )}
+                        </div>
                         <div className={s.mentorMeta}>
                           <h3 className={s.mentorName}>{name}</h3>
                           <span className={s.mentorTitle}>{dept} • {year}</span>
@@ -340,21 +348,27 @@ export default function MentorDirectory() {
                 return (
                   <div key={booking._id} className={s.bookingCard}>
                     <div className={s.menteeInfo}>
-                      {mentorAvatar ? (
-                        <img src={mentorAvatar} alt={mentorName} className={s.menteeAvatar} />
-                      ) : (
-                        <div className={s.menteeAvatar} style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "16px",
-                          color: "#475569",
-                          background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-                          fontWeight: "700"
-                        }}>
-                          {getInitials(mentorName)}
-                        </div>
-                      )}
+                      <div
+                        style={{ cursor: "pointer" }}
+                        onClick={() => router.push(`/user/${mentorUser._id || mentorUser.id}`)}
+                        title={`View ${mentorName}'s profile`}
+                      >
+                        {mentorAvatar ? (
+                          <img src={mentorAvatar} alt={mentorName} className={s.menteeAvatar} />
+                        ) : (
+                          <div className={s.menteeAvatar} style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "16px",
+                            color: "#475569",
+                            background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                            fontWeight: "700"
+                          }}>
+                            {getInitials(mentorName)}
+                          </div>
+                        )}
+                      </div>
                       <div className={s.menteeMeta}>
                         <h4 className={s.menteeName}>{mentorName} <span style={{ fontWeight: "400", fontSize: "12px", color: "#64748b" }}>({mentorDept})</span></h4>
                         <span className={s.topicText}>Topic: &ldquo;{booking.topic}&rdquo;</span>

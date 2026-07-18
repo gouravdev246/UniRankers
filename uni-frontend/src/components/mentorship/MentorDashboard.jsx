@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import s from "../../app/(main)/mentorship/Mentorship.module.css";
 
@@ -13,8 +14,10 @@ import EditCalendarIcon from "@mui/icons-material/EditCalendar";
 import StarIcon from "@mui/icons-material/Star";
 import LanguageIcon from "@mui/icons-material/Language";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import ChatIcon from "@mui/icons-material/Chat";
 
 export default function MentorDashboard() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("bookings");
   const [bookings, setBookings] = useState([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
@@ -251,23 +254,40 @@ export default function MentorDashboard() {
                     return (
                       <div key={booking._id} className={s.bookingCard}>
                         <div className={s.menteeInfo}>
-                          {menteeAvatar ? (
-                            <img src={menteeAvatar} alt={menteeName} className={s.menteeAvatar} />
-                          ) : (
-                            <div className={s.menteeAvatar} style={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: "16px",
-                              color: "#475569",
-                              background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-                              fontWeight: "700"
-                            }}>
-                              {getInitials(menteeName)}
-                            </div>
-                          )}
+                          <div 
+                            style={{ cursor: "pointer" }}
+                            onClick={() => router.push(`/user/${mentee._id || mentee.id}`)}
+                            title={`View ${menteeName}'s profile`}
+                          >
+                            {menteeAvatar ? (
+                              <img src={menteeAvatar} alt={menteeName} className={s.menteeAvatar} />
+                            ) : (
+                              <div className={s.menteeAvatar} style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "16px",
+                                color: "#475569",
+                                background: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                                fontWeight: "700"
+                              }}>
+                                {getInitials(menteeName)}
+                              </div>
+                            )}
+                          </div>
                           <div className={s.menteeMeta}>
-                            <h4 className={s.menteeName}>{menteeName} <span style={{ fontWeight: "400", fontSize: "12px", color: "#64748b" }}>({menteeDept})</span></h4>
+                            <h4 className={s.menteeName}>
+                              {menteeName} <span style={{ fontWeight: "400", fontSize: "12px", color: "#64748b" }}>({menteeDept})</span>
+                              {(mentee._id || mentee.id) && (
+                                <button
+                                  className={s.chatBtn}
+                                  title={`Chat with ${menteeName}`}
+                                  onClick={() => router.push(`/chat?user_id=${mentee._id || mentee.id}&name=${encodeURIComponent(menteeName)}`)}
+                                >
+                                  <ChatIcon style={{ fontSize: 16 }} />
+                                </button>
+                              )}
+                            </h4>
                             <span className={s.topicText}>Topic: &ldquo;{booking.topic}&rdquo;</span>
                             <span className={s.dateText}>{formatSessionTime(booking.dateTime)}</span>
                           </div>

@@ -629,3 +629,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+.chatBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  margin-left: 10px;
+  transition: all 0.2s;
+  vertical-align: middle;
+}
+
+.chatBtn:hover {
+  background: #fff1f0;
+  color: #ef4444;
+  border-color: #fee2e2;
+  transform: scale(1.1);
+}
+
