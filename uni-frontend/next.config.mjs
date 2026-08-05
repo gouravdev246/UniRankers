@@ -4,7 +4,7 @@ const nextConfig = {
   reactCompiler: true, 
 
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:5001";
+    const backendUrl = process.env.BACKEND_URL || "http://unibackend-loadbalancer-1319066357.ap-south-1.elb.amazonaws.com";
     return [
       {
         // FIX: Added '/' before :path* to ensure correct path matching

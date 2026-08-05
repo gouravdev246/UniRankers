@@ -227,7 +227,7 @@ export default function Navbar() {
 
   const mobileNavLinks = [
     { label: "Feed", href: "/feed", icon: <HomeIcon fontSize="medium" /> },
-    { label: "Community", href: "/community", icon: <ChatBubbleOutlineIcon fontSize="medium" /> },
+    // { label: "Community", href: "/community", icon: <ChatBubbleOutlineIcon fontSize="medium" /> },
     { label: "Chat", href: "/chat", icon: <ForumIcon fontSize="medium" /> },
     { label: "Rankings", href: "/leaderboard", icon: <EmojiEventsIcon fontSize="medium" /> },
     { label: "Teams", href: "/teams", icon: <PeopleIcon fontSize="medium" /> },
