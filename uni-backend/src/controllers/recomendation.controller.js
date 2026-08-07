@@ -59,9 +59,16 @@ const getRecommendations = async (req, res) => {
         }
         const cacheKey = `user:recommendations:${userId}`;
         // 1. Try fetching recommendations from Redis Cache
-        const cachedData = await redis.get(cacheKey);
-        if (cachedData) {
-            return res.status(200).json(JSON.parse(cachedData));
+        if(redis.status === "ready"){
+            try{
+
+                const cachedData = await redis.get(cacheKey);
+                if (cachedData) {
+                    return res.status(200).json(JSON.parse(cachedData));
+                }
+            }catch(err){
+                console.log("[getRecommendations Redis GET Error] : ", err.message)
+            }
         }
         // 2. Cache Miss - Fetch user and run Vector Search
         let user = await User.findById(userId);
@@ -115,7 +122,13 @@ const getRecommendations = async (req, res) => {
             }
         ]);
         // 3. Store the result in Redis with a TTL of 1 hour
-        await redis.setex(cacheKey, CACHE_TTL, JSON.stringify(recommendations));
+        if(redis.status === "ready"){
+            try{
+                await redis.setex(cacheKey, CACHE_TTL, JSON.stringify(recommendations));
+            }catch(err){
+                console.log("[getRecommendations Redis SETEX Error] : ", err.message)
+            }
+        }
         return res.status(200).json(recommendations);
     } catch (error) {
         console.error("[getRecommendations Error]:", error);

@@ -19,13 +19,19 @@ const getLeaderboard = async (req, res) => {
         // Generate a dynamic key based on query parameters
         const cacheKey = `leaderboard:year:${year || 'all'}:page:${page}:limit:${limit}`;
 
-        // 1. Try fetching Leaderboard from Redis Cache
-        const cachedData = await redis.get(cacheKey);
-        if (cachedData) {
-            return res.status(200).json(JSON.parse(cachedData));
+        // 1. Check if Redis is connected and attempt to fetch cached leaderboard
+        if (redis.status === "ready") {
+            try {
+                const cachedData = await redis.get(cacheKey);
+                if (cachedData) {
+                    return res.status(200).json(JSON.parse(cachedData));
+                }
+            } catch (redisErr) {
+                console.warn("[Leaderboard Cache GET Error]:", redisErr.message);
+            }
         }
 
-        // Query: Filter first, then Sort by rankingScore
+        // 2. Query MongoDB if Redis is not connected or cache missed
         const users = await User.find(filter, "name profileimage university year rankingScore rankByYear rankOverall postCount")
             .sort({ rankingScore: -1 }) // Sort by highest score first
             .skip(skip)
@@ -51,8 +57,14 @@ const getLeaderboard = async (req, res) => {
             data: rankedData
         };
 
-        // 2. Cache the data in Redis with a 5-minute TTL (300 seconds)
-        await redis.setex(cacheKey, 300, JSON.stringify(responseData));
+        // 3. Cache the data in Redis (5-minute TTL) only if Redis is connected
+        if (redis.status === "ready") {
+            try {
+                await redis.setex(cacheKey, 300, JSON.stringify(responseData));
+            } catch (redisErr) {
+                console.warn("[Leaderboard Cache SETEX Error]:", redisErr.message);
+            }
+        }
 
         res.status(200).json(responseData);
     } catch (error) {
