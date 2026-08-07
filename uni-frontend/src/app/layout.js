@@ -16,7 +16,39 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "UniRankers — India's First Student Ranking & Networking Platform",
   description:
-    "Track your rank, connect with toppers, find teammates, get mentorship, and grow your future at LPU.",
+    "Compete on student leaderboards, connect with university toppers, find project teammates, access peer mentorship, and accelerate your academic growth.",
+  keywords: [
+    "Student Rankings",
+    "University Leaderboard",
+    "Peer Mentorship",
+    "Teammate Finder",
+    "LPU",
+    "Lovely Professional University",
+    "Student Network",
+    "Coding Profile Sync",
+    "UniRankers"
+  ],
+  authors: [{ name: "UniRankers Team" }],
+  openGraph: {
+    title: "UniRankers — Student Leaderboard & Networking Hub",
+    description: "Track your campus rank, find hackathon teammates, and get mentorship from top ranking seniors.",
+    url: "https://unirankers.com",
+    siteName: "UniRankers",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "UniRankers — Student Leaderboard & Networking Hub",
+    description: "Track your campus rank, find hackathon teammates, and get mentorship from top ranking seniors.",
+  },
+  verification: {
+    google: "googledff2b4aaa2f36bf3",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  }
 };
 
 export default function RootLayout({ children }) {
