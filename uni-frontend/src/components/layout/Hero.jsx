@@ -242,9 +242,9 @@ export default function Hero() {
   }, []);
 
   const headlineParts = [
-    { text: "India's First Student", accent: false },
-    { text: "Ranking & Networking", accent: false },
-    { text: "Platform", accent: true },
+    { text: "A Student-First", accent: false },
+    { text: "Ranking & Networking Platfrom", accent: false },
+    { text: "For LPU Students", accent: true },
   ];
 
   return (
