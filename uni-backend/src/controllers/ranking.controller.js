@@ -32,7 +32,7 @@ const getLeaderboard = async (req, res) => {
         }
 
         // 2. Query MongoDB if Redis is not connected or cache missed
-        const users = await User.find(filter, "name profileimage university year rankingScore rankByYear rankOverall postCount")
+        const users = await User.find(filter, "name profileimage university year rankingScore rankByYear rankOverall postCount codingProfiles")
             .sort({ rankingScore: -1 }) // Sort by highest score first
             .skip(skip)
             .limit(limit);

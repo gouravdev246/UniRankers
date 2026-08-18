@@ -81,6 +81,27 @@ export default function Leaderboard() {
         <p className={s.subtitle}>
           Celebrating the top academic minds, developers, and active contributors in the community.
         </p>
+        <div style={{ marginTop: "16px", display: "flex", justifyContent: "center" }}>
+          <div className={s.infoTooltipContainer}>
+            <button className={s.infoTooltipBtn} type="button">
+              ℹ️ Point Weightage System
+            </button>
+            <div className={s.tooltipContent}>
+              <h4 className={s.tooltipTitle}>Ranking Weightage System</h4>
+              <ul className={s.tooltipList}>
+                <li><strong>CGPA Multiplier:</strong> <span>200x (Max 2000 pts)</span></li>
+                <li><strong>Internship:</strong> <span>200 pts each</span></li>
+                <li><strong>Hackathon:</strong> <span>150 pts each</span></li>
+                <li><strong>Project:</strong> <span>100 pts each</span></li>
+                <li><strong>Certificate:</strong> <span>100 pts each</span></li>
+                <li><strong>LeetCode Solved:</strong> <span>10 pts each</span></li>
+                <li><strong>HackerRank Solved:</strong> <span>10 pts each</span></li>
+                <li><strong>GitHub Commits:</strong> <span>5 pts each</span></li>
+                <li><strong>Platform Posts:</strong> <span>10 pts each</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </header>
 
       {/* Podium Section (Top 3) */}
@@ -301,7 +322,21 @@ export default function Leaderboard() {
                               </div>
                             )}
                             <div className={s.nameInfo}>
-                              <span className={s.name}>{user.name}</span>
+                              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", rowGap: "4px" }}>
+                                <span className={s.name}>{user.name}</span>
+                                {user.codingProfiles?.leetcode?.username && (
+                                  <a
+                                    href={`https://leetcode.com/u/${user.codingProfiles.leetcode.username}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={s.leetcodeBadge}
+                                    title={`LeetCode: ${user.codingProfiles.leetcode.username}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    LeetCode ↗
+                                  </a>
+                                )}
+                              </div>
                               <span className={s.yearTag}>{getYearLabel(user.year)}</span>
                             </div>
                           </div>

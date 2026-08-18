@@ -548,3 +548,109 @@
     display: none !important;
   }
 }
+
+/* ── Info Tooltip ── */
+.infoTooltipContainer {
+  position: relative;
+  display: inline-block;
+  z-index: 50;
+}
+
+.infoTooltipBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.infoTooltipBtn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.tooltipContent {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  top: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 290px;
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  z-index: 999;
+  transition: all 0.25s ease;
+  pointer-events: none;
+  text-align: left;
+}
+
+/* Show on hover */
+.infoTooltipContainer:hover .tooltipContent {
+  visibility: visible;
+  opacity: 1;
+  top: 125%;
+}
+
+.tooltipTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 10px;
+  border-bottom: 1.5px solid #f1f5f9;
+  padding-bottom: 6px;
+}
+
+.tooltipList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tooltipList li {
+  font-size: 12px;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tooltipList li strong {
+  color: #1e293b;
+}
+
+/* ── Leetcode Badge ── */
+.leetcodeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  color: #d97706;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  margin-left: 8px;
+}
+
+.leetcodeBadge:hover {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #b45309;
+}
