@@ -78,8 +78,13 @@ const syncleetcodeData = async (req, res) => {
         const leetcodeData = await getLeetCodeStats(leetcodeUsername);
 
         // Update User model
-        user.codingProfiles.leetcode.username = leetcodeUsername;
-        user.codingProfiles.leetcode.solvedCount = leetcodeData.solvedCount;
+        if(leetcodeData.profile?.aboutMe.includes(user.regID)){
+            user.codingProfiles.leetcode.username = leetcodeUsername;
+            user.codingProfiles.leetcode.solvedCount = leetcodeData.solvedCount; 
+        }else{
+            return res.status(400).json({ message: "Please add your regID in your LeetCode profile" });
+        }
+        
         
         await user.save();
 

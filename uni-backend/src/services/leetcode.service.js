@@ -6,6 +6,20 @@ const QUERY = `
 query matchedUser($username: String!) {
   matchedUser(username: $username) {
     username
+     profile {
+            realName
+            userAvatar
+            birthday
+            ranking
+            reputation
+            websites
+            countryName
+            company
+            school
+            skillTags
+            aboutMe
+            starRating
+      }
     submitStats: submitStatsGlobal {
       acSubmissionNum {
         difficulty
@@ -61,7 +75,17 @@ export async function getLeetCodeStats(username) {
 
   return {
     username: matchedUser.username,
+    
+    profile: matchedUser.profile, // Contains avatar, realName, ranking, etc.
     solvedCount,
     details: stats
   };
+
 }
+
+async function run (){
+  const run =  await getLeetCodeStats("gouravdev246")
+console.log(run);
+}
+
+run();
