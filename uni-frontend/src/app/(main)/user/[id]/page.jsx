@@ -18,6 +18,7 @@ import ArticleIcon from "@mui/icons-material/Article";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import CloseIcon from "@mui/icons-material/Close";
 import ForumIcon from "@mui/icons-material/Forum";
+import GitHubIcon from "@mui/icons-material/GitHub";
 
 function timeAgo(date) {
   const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
@@ -152,11 +153,15 @@ export default function UserProfileView({ params }) {
   const rankOverall = rankData?.rankOverall ?? "—";
   const cgpa = profile.cgpa ?? 0;
   const leetcodeCount = profile.codingProfiles?.leetcode?.solvedCount ?? 0;
+  const githubUsername = profile.codingProfiles?.github?.username;
+  const githubCommits = profile.codingProfiles?.github?.totalCommits ?? 0;
+  const githubRepos = profile.codingProfiles?.github?.totalRepos ?? 0;
+  const repositories = profile.codingProfiles?.github?.repositories ?? [];
 
   // Social handles mapping helper
   const socials = [
     { label: "LinkedIn", url: profile.socialprofiles?.[0], icon: <LanguageIcon fontSize="small" /> },
-    { label: "GitHub", url: profile.socialprofiles?.[1] || (profile.codingProfiles?.github?.username ? `https://github.com/${profile.codingProfiles.github.username}` : null), icon: <CodeIcon fontSize="small" /> },
+    { label: "GitHub", url: profile.socialprofiles?.[1] || (githubUsername ? `https://github.com/${githubUsername}` : null), icon: <GitHubIcon fontSize="small" /> },
     { label: "Twitter", url: profile.socialprofiles?.[2], icon: <LanguageIcon fontSize="small" /> },
     { label: "Instagram", url: profile.socialprofiles?.[3], icon: <LanguageIcon fontSize="small" /> },
     { label: "Portfolio", url: profile.socialprofiles?.[4], icon: <LanguageIcon fontSize="small" /> },
@@ -215,13 +220,13 @@ export default function UserProfileView({ params }) {
         <div className={s.leftCol}>
           {/* Tabs Navigation */}
           <div className={s.tabsContainer}>
-            {["Overview", "Achievements", "Recent Posts"].map((tab) => (
+            {["Overview", "Repositories", "Achievements", "Recent Posts"].map((tab) => (
               <button
                 key={tab}
                 className={`${s.tab} ${activeTab === tab ? s.active : ""}`}
                 onClick={() => setActiveTab(tab)}
               >
-                {tab}
+                {tab} {tab === "Repositories" && repositories.length > 0 ? `(${repositories.length})` : ""}
               </button>
             ))}
           </div>
@@ -229,55 +234,173 @@ export default function UserProfileView({ params }) {
           {/* Tab Content Panel */}
           <div className={s.tabContentCard}>
             {activeTab === "Overview" && (
-              <div className={s.academicGrid}>
-                <div className={s.infoSection}>
-                  <h3 className={s.sectionTitle}>🎓 Academic Details</h3>
-                  <div className={s.infoList}>
-                    <div className={s.infoItem}>
-                      <span className={s.infoLabel}>Branch / Department</span>
-                      <span className={s.infoValue}>{profile.department || "—"}</span>
+              <>
+                <div className={s.academicGrid}>
+                  <div className={s.infoSection}>
+                    <h3 className={s.sectionTitle}>🎓 Academic Details</h3>
+                    <div className={s.infoList}>
+                      <div className={s.infoItem}>
+                        <span className={s.infoLabel}>Branch / Department</span>
+                        <span className={s.infoValue}>{profile.department || "—"}</span>
+                      </div>
+                      <div className={s.infoItem}>
+                        <span className={s.infoLabel}>Current Year</span>
+                        <span className={s.infoValue}>{profile.year ? `${profile.year} Year` : "—"}</span>
+                      </div>
+                      <div className={s.infoItem}>
+                        <span className={s.infoLabel}>Semester</span>
+                        <span className={s.infoValue}>{profile.semester ? `Semester ${profile.semester}` : "—"}</span>
+                      </div>
                     </div>
-                    <div className={s.infoItem}>
-                      <span className={s.infoLabel}>Current Year</span>
-                      <span className={s.infoValue}>{profile.year ? `${profile.year} Year` : "—"}</span>
-                    </div>
-                    <div className={s.infoItem}>
-                      <span className={s.infoLabel}>Semester</span>
-                      <span className={s.infoValue}>{profile.semester ? `Semester ${profile.semester}` : "—"}</span>
+                  </div>
+
+                  <div className={s.infoSection}>
+                    <h3 className={s.sectionTitle}>🛠️ Skills &amp; Interests</h3>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                      <div>
+                        <div className={s.tagsTitle}>Core Skills</div>
+                        <div className={s.tagList}>
+                          {profile.skills && profile.skills.length > 0 ? (
+                            profile.skills.map((skill, index) => (
+                              <span key={index} className={s.tag}>{skill}</span>
+                            ))
+                          ) : (
+                            <span className={s.emptyTagsText}>No skills listed yet</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className={s.tagsTitle}>Topics of Interest</div>
+                        <div className={s.tagList}>
+                          {profile.interests && profile.interests.length > 0 ? (
+                            profile.interests.map((interest, index) => (
+                              <span key={index} className={`${s.tag} ${s.interest}`}>{interest}</span>
+                            ))
+                          ) : (
+                            <span className={s.emptyTagsText}>No interests listed yet</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className={s.infoSection}>
-                  <h3 className={s.sectionTitle}>🛠️ Skills &amp; Interests</h3>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                    <div>
-                      <div className={s.tagsTitle}>Core Skills</div>
-                      <div className={s.tagList}>
-                        {profile.skills && profile.skills.length > 0 ? (
-                          profile.skills.map((skill, index) => (
-                            <span key={index} className={s.tag}>{skill}</span>
-                          ))
-                        ) : (
-                          <span className={s.emptyTagsText}>No skills listed yet</span>
-                        )}
+                {/* GitHub Showcase in Overview */}
+                {githubUsername && (
+                  <div className={s.githubShowcase}>
+                    <div className={s.githubShowcaseHeader}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <a 
+                          href={`https://github.com/${githubUsername}`}
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className={s.githubUserBadge}
+                        >
+                          <GitHubIcon style={{ fontSize: 16 }} />
+                          @{githubUsername}
+                        </a>
+                      </div>
+                      <div className={s.githubStatsPills}>
+                        <span className={s.githubPill}>🔨 {githubCommits} Commits</span>
+                        <span className={s.githubPill}>📦 {githubRepos} Repositories</span>
                       </div>
                     </div>
 
-                    <div>
-                      <div className={s.tagsTitle}>Topics of Interest</div>
-                      <div className={s.tagList}>
-                        {profile.interests && profile.interests.length > 0 ? (
-                          profile.interests.map((interest, index) => (
-                            <span key={index} className={`${s.tag} ${s.interest}`}>{interest}</span>
-                          ))
-                        ) : (
-                          <span className={s.emptyTagsText}>No interests listed yet</span>
-                        )}
+                    {repositories.length > 0 && (
+                      <div className={s.reposGrid}>
+                        {repositories.slice(0, 4).map((repo, i) => (
+                          <a 
+                            key={i} 
+                            href={repo.html_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className={s.userRepoCard}
+                          >
+                            <div>
+                              <div className={s.userRepoName}>{repo.name}</div>
+                              <p className={s.userRepoDesc}>{repo.description || "No description provided."}</p>
+                            </div>
+                            <div className={s.userRepoFooter}>
+                              <span className={s.userRepoLang}>{repo.language || "Code"}</span>
+                              <div style={{ display: "flex", gap: 8 }}>
+                                <span>⭐ {repo.stars || 0}</span>
+                                <span>🍴 {repo.forks || 0}</span>
+                              </div>
+                            </div>
+                          </a>
+                        ))}
                       </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+
+            {activeTab === "Repositories" && (
+              <div>
+                {githubUsername ? (
+                  <div>
+                    <div className={s.githubShowcaseHeader} style={{ marginBottom: 20 }}>
+                      <div>
+                        <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 4px 0", color: "#0f172a" }}>
+                          Public GitHub Repositories
+                        </h3>
+                        <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>
+                          Showcasing open-source projects and code authored by @{githubUsername}.
+                        </p>
+                      </div>
+                      <a 
+                        href={`https://github.com/${githubUsername}?tab=repositories`}
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className={s.githubUserBadge}
+                      >
+                        <GitHubIcon style={{ fontSize: 16 }} />
+                        View All on GitHub ↗
+                      </a>
+                    </div>
+
+                    {repositories.length > 0 ? (
+                      <div className={s.reposGrid}>
+                        {repositories.map((repo, i) => (
+                          <a 
+                            key={i} 
+                            href={repo.html_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className={s.userRepoCard}
+                          >
+                            <div>
+                              <div className={s.userRepoName}>{repo.name}</div>
+                              <p className={s.userRepoDesc}>{repo.description || "No description provided."}</p>
+                            </div>
+                            <div className={s.userRepoFooter}>
+                              <span className={s.userRepoLang}>{repo.language || "Code"}</span>
+                              <div style={{ display: "flex", gap: 8 }}>
+                                <span>⭐ {repo.stars || 0}</span>
+                                <span>🍴 {repo.forks || 0}</span>
+                              </div>
+                            </div>
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className={s.emptyPostsState}>
+                        <CodeIcon style={{ fontSize: 32, marginBottom: "8px", color: "#94a3b8" }} />
+                        <div>No public repositories found for this GitHub account.</div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className={s.emptyPostsState}>
+                    <GitHubIcon style={{ fontSize: 36, marginBottom: "8px", color: "#94a3b8" }} />
+                    <div style={{ fontWeight: 600, fontSize: 15, color: "#475569" }}>GitHub Not Connected</div>
+                    <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 4 }}>
+                      This user has not connected their GitHub profile yet.
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -377,6 +500,19 @@ export default function UserProfileView({ params }) {
               <div className={s.widgetLabel}>LeetCode Solved</div>
             </div>
           </div>
+
+          {/* Stat 4 — GitHub Stats */}
+          {githubUsername && (
+            <div className={s.sidebarWidget}>
+              <div className={s.widgetIconContainer} style={{ background: "#0f172a" }}>
+                <GitHubIcon style={{ color: "#38bdf8", fontSize: 22 }} />
+              </div>
+              <div>
+                <div className={s.widgetValue}>{githubCommits}</div>
+                <div className={s.widgetLabel}>GitHub Commits ({githubRepos} Repos)</div>
+              </div>
+            </div>
+          )}
 
           {/* Social Profiles Widget */}
           {socials.length > 0 && (

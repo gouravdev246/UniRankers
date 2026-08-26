@@ -15,6 +15,7 @@ const calculateScore = (user = {}) => {
         (cp.leetcode?.solvedCount || 0) * (W.LEETCODE_PROBLEM || 10) +
         (cp.hackerrank?.solvedCount || 0) * (W.HACKERRANK_PROBLEM || 10) +
         (cp.github?.totalCommits || 0) * (W.GITHUB_COMMIT || 5) +
+        (cp.github?.totalRepos || 0) * (W.GITHUB_REPO || 20) +
         (user.postCount || 0) * (W.PLATFORM_POST || 10);
 
     return Math.round(score);

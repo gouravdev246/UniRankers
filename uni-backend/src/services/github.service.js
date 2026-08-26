@@ -1,13 +1,26 @@
-import fetch from 'node-fetch'; // Required for Node < 18 or explicitly if global fetch is preferred
 import { ENV } from '../config/env.js';
+
+/**
+ * Helper to build headers for GitHub REST & GraphQL APIs.
+ */
+function makeHeaders(token) {
+    const headers = { 
+        'Accept': 'application/vnd.github.v3+json, application/vnd.github.cloak-preview+json',
+        'User-Agent': 'UniRankers-App' 
+    };
+    const authToken = token || ENV.GITHUB_TOKEN || process.env.GITHUB_TOKEN;
+    if (authToken && authToken.trim() !== '') {
+        headers.Authorization = `Bearer ${authToken}`;
+    }
+    return headers;
+}
+
+/* =========================================================================
+   LEGACY GITHUB COMMITS FETCH API (COMMENTED OUT AS REQUESTED)
+   =========================================================================
 
 const GITHUB_GRAPHQL = 'https://api.github.com/graphql';
 
-function makeHeaders(token) {
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) headers.Authorization = `bearer ${token}`;
-    return headers;
-}
 const QUERY = `
 query($login: String!, $from: DateTime!, $to: DateTime!, $maxRepos: Int) {
   user(login: $login) {
@@ -27,11 +40,8 @@ query($login: String!, $from: DateTime!, $to: DateTime!, $maxRepos: Int) {
 }
 `;
 
-/**
- * getTotalCommitContributions(username, options)
- */
 export async function getTotalCommitContributions(username, options = {}) {
-     if (!username) throw new Error('username required');
+  if (!username) throw new Error('username required');
 
   const token = options.token || process.env.GITHUB_TOKEN || '';
   const from = options.from || '1970-01-01T00:00:00Z';
@@ -53,12 +63,11 @@ export async function getTotalCommitContributions(username, options = {}) {
     if (chunkEnd > end) chunkEnd.setTime(end.getTime());
     chunks.push({ from: chunkStart.toISOString(), to: chunkEnd.toISOString() });
     cursor = new Date(chunkEnd);
-    // move cursor forward by 1 millisecond to avoid any overlaps (GraphQL ranges are inclusive/exclusive semantics)
     cursor.setTime(cursor.getTime() + 1);
   }
 
   let total = 0;
-  const repoMap = new Map(); // repo -> { repository, isPrivate, count }
+  const repoMap = new Map();
   const warnings = [];
 
   for (const c of chunks) {
@@ -75,16 +84,13 @@ export async function getTotalCommitContributions(username, options = {}) {
 
     if (!res.ok) {
       const txt = await res.text();
-      // If rate limit or auth error, include chunk info and return partial results
       warnings.push(`GraphQL HTTP ${res.status} for chunk ${c.from} -> ${c.to}: ${txt}`);
-      // stop further querying to avoid more errors
       break;
     }
 
     const json = await res.json();
     if (json.errors && json.errors.length) {
       warnings.push(`GraphQL errors for chunk ${c.from} -> ${c.to}: ${json.errors.map(e => e.message).join('; ')}`);
-      // stop further querying
       break;
     }
 
@@ -111,7 +117,6 @@ export async function getTotalCommitContributions(username, options = {}) {
       }
     }
 
-    // If commitContributionsByRepository length === maxReposPerChunk, we may have hit the cap for this chunk
     if (Array.isArray(byRepo) && byRepo.length >= maxReposPerChunk) {
       warnings.push(`Chunk ${c.from} -> ${c.to} returned ${byRepo.length} repos (hit maxRepositories=${maxReposPerChunk}) — some repos may be omitted in this chunk.`);
     }
@@ -128,4 +133,267 @@ export async function getTotalCommitContributions(username, options = {}) {
     chunksQueried: chunks.length,
     warnings,
   };
+}
+========================================================================= */
+
+/**
+ * Generate the GitHub OAuth authorize URL for user consent.
+ */
+export function getGitHubOAuthAuthorizeUrl(state, redirectUri) {
+    const clientId = ENV.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID;
+    if (!clientId) {
+        throw new Error('GITHUB_CLIENT_ID is not configured in environment variables.');
+    }
+
+    const params = new URLSearchParams({
+        client_id: clientId,
+        scope: 'read:user,repo',
+        state: state || ''
+    });
+
+    if (redirectUri) {
+        params.append('redirect_uri', redirectUri);
+    }
+
+    return `https://github.com/login/oauth/authorize?${params.toString()}`;
+}
+
+/**
+ * Exchange temporary authorization code for a GitHub OAuth Access Token.
+ */
+export async function exchangeCodeForToken(code, redirectUri) {
+    const clientId = ENV.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID;
+    const clientSecret = ENV.GITHUB_CLIENT_SECRET || process.env.GITHUB_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+        throw new Error('GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be configured.');
+    }
+
+    const bodyPayload = {
+        client_id: clientId,
+        client_secret: clientSecret,
+        code
+    };
+
+    if (redirectUri) {
+        bodyPayload.redirect_uri = redirectUri;
+    }
+
+    const response = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'User-Agent': 'UniRankers-App'
+        },
+        body: JSON.stringify(bodyPayload)
+    });
+
+    if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Failed to exchange GitHub OAuth code (${response.status}): ${errText}`);
+    }
+
+    const data = await response.json();
+    if (data.error) {
+        throw new Error(`GitHub OAuth error: ${data.error_description || data.error}`);
+    }
+
+    return data.access_token;
+}
+
+/**
+ * Fetch authenticated GitHub user's profile, repositories, and commits using OAuth Access Token.
+ */
+export async function getAuthenticatedGitHubUserData(accessToken) {
+    if (!accessToken) {
+        throw new Error('Access token is required.');
+    }
+
+    const headers = {
+        'Accept': 'application/vnd.github.v3+json',
+        'Authorization': `Bearer ${accessToken}`,
+        'User-Agent': 'UniRankers-App'
+    };
+
+    // 1. Fetch Authenticated User Profile
+    const userRes = await fetch('https://api.github.com/user', { headers });
+    if (!userRes.ok) {
+        const errText = await userRes.text();
+        throw new Error(`Failed to fetch authenticated GitHub user (${userRes.status}): ${errText}`);
+    }
+    const userData = await userRes.json();
+    const username = userData.login;
+
+    // 2. Fetch User Repositories
+    let rawRepos = [];
+    try {
+        const reposRes = await fetch(
+            'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator', 
+            { headers }
+        );
+        if (reposRes.ok) {
+            rawRepos = await reposRes.json();
+        }
+    } catch (repoErr) {
+        console.warn(`Could not fetch repos for ${username}:`, repoErr.message);
+    }
+
+    const repositories = (Array.isArray(rawRepos) ? rawRepos : []).map(r => ({
+        name: r.name,
+        description: r.description || '',
+        html_url: r.html_url,
+        stars: r.stargazers_count || 0,
+        forks: r.forks_count || 0,
+        language: r.language || 'Other',
+        updatedAt: r.updated_at ? new Date(r.updated_at) : new Date()
+    }));
+
+    // 3. Fetch Commits count
+    let totalCommits = 0;
+    try {
+        const searchRes = await fetch(
+            `https://api.github.com/search/commits?q=author:${encodeURIComponent(username)}`, 
+            { 
+                headers: {
+                    ...headers,
+                    'Accept': 'application/vnd.github.cloak-preview+json, application/vnd.github.v3+json'
+                } 
+            }
+        );
+        if (searchRes.ok) {
+            const searchData = await searchRes.json();
+            if (typeof searchData.total_count === 'number') {
+                totalCommits = searchData.total_count;
+            }
+        }
+    } catch (commitErr) {
+        console.warn(`Could not fetch commits for ${username}:`, commitErr.message);
+    }
+
+    // Fallback: estimate from events if search returned 0 or failed
+    if (totalCommits === 0) {
+        try {
+            const eventsRes = await fetch(
+                `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=100`, 
+                { headers }
+            );
+            if (eventsRes.ok) {
+                const events = await eventsRes.json();
+                if (Array.isArray(events)) {
+                    totalCommits = events
+                        .filter(e => e.type === 'PushEvent' && e.payload && Array.isArray(e.payload.commits))
+                        .reduce((acc, e) => acc + e.payload.commits.length, 0);
+                }
+            }
+        } catch (e) {}
+    }
+
+    const totalRepos = userData.public_repos !== undefined ? userData.public_repos : repositories.length;
+
+    return {
+        username: userData.login,
+        name: userData.name || userData.login,
+        avatarUrl: userData.avatar_url || '',
+        profileUrl: userData.html_url || `https://github.com/${userData.login}`,
+        bio: userData.bio || '',
+        totalRepos,
+        totalCommits,
+        repositories,
+        accessToken
+    };
+}
+
+/**
+ * Fetch GitHub user profile, commits count, and public repositories by username (for re-sync).
+ */
+export async function getGitHubUserData(username, token = null) {
+    const cleanUsername = (username || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    if (!cleanUsername) {
+        throw new Error('GitHub username is required');
+    }
+
+    const headers = makeHeaders(token);
+
+    // 1. Fetch GitHub User Profile
+    const userRes = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUsername)}`, { headers });
+    if (userRes.status === 404) {
+        throw new Error(`GitHub user "${cleanUsername}" not found.`);
+    }
+    if (!userRes.ok && userRes.status !== 403) {
+        const errText = await userRes.text();
+        throw new Error(`GitHub API error (${userRes.status}): ${errText}`);
+    }
+
+    let userData = {};
+    if (userRes.ok) {
+        userData = await userRes.json();
+    }
+
+    // 2. Fetch User Public Repositories (sorted by recent update)
+    let rawRepos = [];
+    try {
+        const reposRes = await fetch(
+            `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/repos?per_page=100&sort=updated&type=owner`, 
+            { headers }
+        );
+        if (reposRes.ok) {
+            rawRepos = await reposRes.json();
+        }
+    } catch (repoErr) {
+        console.warn(`Could not fetch repos for ${cleanUsername}:`, repoErr.message);
+    }
+
+    const repositories = (Array.isArray(rawRepos) ? rawRepos : []).map(r => ({
+        name: r.name,
+        description: r.description || '',
+        html_url: r.html_url,
+        stars: r.stargazers_count || 0,
+        forks: r.forks_count || 0,
+        language: r.language || 'Other',
+        updatedAt: r.updated_at ? new Date(r.updated_at) : new Date()
+    }));
+
+    // 3. Fetch Total Commits Count
+    let totalCommits = 0;
+    try {
+        const searchRes = await fetch(
+            `https://api.github.com/search/commits?q=author:${encodeURIComponent(cleanUsername)}`, 
+            { headers }
+        );
+        if (searchRes.ok) {
+            const searchData = await searchRes.json();
+            if (typeof searchData.total_count === 'number') {
+                totalCommits = searchData.total_count;
+            }
+        } else {
+            const eventsRes = await fetch(
+                `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/events/public?per_page=100`, 
+                { headers }
+            );
+            if (eventsRes.ok) {
+                const events = await eventsRes.json();
+                if (Array.isArray(events)) {
+                    totalCommits = events
+                        .filter(e => e.type === 'PushEvent' && e.payload && Array.isArray(e.payload.commits))
+                        .reduce((acc, e) => acc + e.payload.commits.length, 0);
+                }
+            }
+        }
+    } catch (commitErr) {
+        console.warn(`Could not fetch commits for ${cleanUsername}:`, commitErr.message);
+    }
+
+    const totalRepos = userData.public_repos !== undefined ? userData.public_repos : repositories.length;
+
+    return {
+        username: userData.login || cleanUsername,
+        name: userData.name || cleanUsername,
+        avatarUrl: userData.avatar_url || '',
+        profileUrl: userData.html_url || `https://github.com/${cleanUsername}`,
+        bio: userData.bio || '',
+        totalRepos,
+        totalCommits,
+        repositories
+    };
 }

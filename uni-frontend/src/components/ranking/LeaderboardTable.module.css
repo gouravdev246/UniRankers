@@ -654,3 +654,26 @@
   border-color: #fde68a;
   color: #b45309;
 }
+
+/* ── GitHub Badge ── */
+.githubBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  margin-left: 6px;
+}
+
+.githubBadge:hover {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}

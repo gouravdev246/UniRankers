@@ -10,7 +10,8 @@ export const RANKING_WEIGHTS = {
     CERTIFICATE: 100,           // Points per verified certificate
     LEETCODE_PROBLEM: 10,       // Points per solved LeetCode problem
     HACKERRANK_PROBLEM: 10,     // Points per solved HackerRank problem
-    GITHUB_COMMIT: 5,        // Points per GitHub commit
+    GITHUB_COMMIT: 1,        // Points per GitHub commit
+    GITHUB_REPO: 10,          // Points per public GitHub repository
     PLATFORM_POST: 10          // Points per post on UniRankers platform
 };
 

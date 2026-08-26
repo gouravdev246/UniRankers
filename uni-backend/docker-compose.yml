@@ -1,23 +1,9 @@
 services:
-  redis:
-    image: redis:latest
-    container_name: redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-
   backend:
     build: .
     container_name: uni-backend
+    restart: always
     ports:
       - "5001:5001"
     env_file:
       - .env
-    environment:
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - redis
-
-volumes:
-  redis_data:

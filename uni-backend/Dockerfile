@@ -8,7 +8,7 @@ ENV PORT=5001
 # Set working directory
 WORKDIR /app
 
-# Copy package management files with correct user permissions
+# Copy package management files
 COPY package*.json ./
 
 # Install only production dependencies
@@ -17,16 +17,20 @@ RUN npm ci --omit=dev
 # Copy application source code with non-root ownership
 COPY --chown=node:node . .
 
-# Switch to unprivileged non-root user for security on AWS
+# Create required directories for uploads & temporary files with node ownership
+RUN mkdir -p public/temp uploads logs && chown -R node:node /app
+
+# Switch to unprivileged non-root user for security on Ubuntu server
 USER node
 
 # Expose server port
 EXPOSE 5001
 
-# Optional health check for AWS ECS / container orchestrators
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+# Health check to ensure container is healthy and responding
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT}/ || exit 1
 
-# Command to start the application
+# Command to start the backend application
 CMD ["node", "src/server.js"]
+
 

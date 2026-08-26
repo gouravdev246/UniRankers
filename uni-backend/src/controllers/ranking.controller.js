@@ -60,7 +60,7 @@ const getLeaderboard = async (req, res) => {
         // 3. Cache the data in Redis (5-minute TTL) only if Redis is connected
         if (redis.status === "ready") {
             try {
-                await redis.setex(cacheKey, 300, JSON.stringify(responseData));
+                await redis.setex(cacheKey, 600, JSON.stringify(responseData));
             } catch (redisErr) {
                 console.warn("[Leaderboard Cache SETEX Error]:", redisErr.message);
             }

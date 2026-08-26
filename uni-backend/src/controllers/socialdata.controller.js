@@ -1,55 +1,219 @@
+import jwt from 'jsonwebtoken';
+import { ENV } from '../config/env.js';
 import User from '../models/User.js';
-import { getTotalCommitContributions } from "../services/github.service.js";
+import { 
+    getGitHubOAuthAuthorizeUrl, 
+    exchangeCodeForToken, 
+    getAuthenticatedGitHubUserData, 
+    getGitHubUserData 
+} from "../services/github.service.js";
 import { getLeetCodeStats } from "../services/leetcode.service.js";
 import { updateAndSaveScore } from "../services/ranking.service.js";
 
 /**
- * Sync GitHub contributions for the logged-in user.
- * Expects github username to be already set or provided.
+ * Generate GitHub OAuth Authorization URL for the logged-in user.
+ */
+const getGitHubOAuthUrl = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        // Sign state with JWT so we can securely identify the user on callback
+        const state = jwt.sign({ userId, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
+
+        const host = req.get('host');
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+        const callbackUrl = ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
+
+        const authUrl = getGitHubOAuthAuthorizeUrl(state, callbackUrl);
+
+        return res.status(200).json({
+            success: true,
+            authUrl
+        });
+    } catch (error) {
+        console.error("Get GitHub OAuth URL Error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Failed to generate GitHub OAuth URL"
+        });
+    }
+};
+
+/**
+ * Handle OAuth callback from GitHub after user authorizes.
+ */
+const handleGitHubCallback = async (req, res) => {
+    const frontendUrl = ENV.FRONTEND_URL || 'http://localhost:3000';
+    try {
+        const { code, state, error, error_description } = req.query;
+
+        if (error) {
+            console.error("GitHub OAuth Error from GitHub:", error, error_description);
+            return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent(error_description || error)}`);
+        }
+
+        if (!code || !state) {
+            return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent("Missing authorization code or state")}`);
+        }
+
+        // Verify state token
+        let decoded;
+        try {
+            decoded = jwt.verify(state, ENV.JWT_SECRET);
+        } catch (jwtErr) {
+            return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent("Invalid or expired session state. Please try again.")}`);
+        }
+
+        const userId = decoded.userId;
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent("User not found")}`);
+        }
+
+        const host = req.get('host');
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+        const callbackUrl = ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
+
+        // 1. Exchange code for access token
+        const accessToken = await exchangeCodeForToken(code, callbackUrl);
+
+        // 2. Fetch authenticated user data and repositories
+        const githubData = await getAuthenticatedGitHubUserData(accessToken);
+
+        if (!user.codingProfiles) {
+            user.codingProfiles = {};
+        }
+
+        // 3. Save verified GitHub data
+        user.codingProfiles.github = {
+            username: githubData.username,
+            totalCommits: githubData.totalCommits || 0,
+            totalRepos: githubData.totalRepos || 0,
+            repositories: githubData.repositories || [],
+            connectedAt: new Date()
+        };
+
+        if (!Array.isArray(user.socialprofiles)) {
+            user.socialprofiles = [];
+        }
+        user.socialprofiles[1] = githubData.profileUrl || `https://github.com/${githubData.username}`;
+
+        await user.save();
+
+        // 4. Update ranking score
+        await updateAndSaveScore(userId);
+
+        console.log(`[GitHub OAuth] Successfully connected @${githubData.username} for user ${user.name}`);
+
+        return res.redirect(`${frontendUrl}/profile?github_status=success&username=${encodeURIComponent(githubData.username)}&commits=${githubData.totalCommits || 0}&repos=${githubData.totalRepos || 0}`);
+    } catch (error) {
+        console.error("GitHub Callback Processing Error:", error);
+        return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent(error.message || "Failed to complete GitHub authentication")}`);
+    }
+};
+
+/**
+ * Re-Sync GitHub data (commits, repositories, profile stats) for an already connected user.
  */
 const syncGitHubData = async (req, res) => {
     try {
         const userId = req.user._id;
-        const { username } = req.body;
-
         const user = await User.findById(userId);
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
 
-        // Update username if provided in request
-        const githubUsername = username || user.codingProfiles?.github?.username;
-
+        const githubUsername = user.codingProfiles?.github?.username;
         if (!githubUsername) {
-            return res.status(400).json({ message: "GitHub username not set. Please provide it or update your profile." });
+            return res.status(400).json({ 
+                message: "No GitHub account connected yet. Please connect using GitHub OAuth first." 
+            });
         }
 
-        console.log(`Syncing GitHub data for user: ${githubUsername}`);
+        console.log(`[GitHub Re-Sync] Syncing GitHub data for verified user: ${githubUsername}`);
 
-        const githubData = await getTotalCommitContributions(githubUsername);
+        const githubData = await getGitHubUserData(githubUsername);
 
-        // Update User model
-        user.codingProfiles.github.username = githubUsername;
-        user.codingProfiles.github.totalCommits = githubData.totalCommitContributions;
+        user.codingProfiles.github = {
+            username: githubData.username,
+            totalCommits: githubData.totalCommits || 0,
+            totalRepos: githubData.totalRepos || 0,
+            repositories: githubData.repositories || [],
+            connectedAt: user.codingProfiles.github.connectedAt || new Date()
+        };
+
+        if (!Array.isArray(user.socialprofiles)) {
+            user.socialprofiles = [];
+        }
+        user.socialprofiles[1] = githubData.profileUrl || `https://github.com/${githubData.username}`;
         
         await user.save();
 
         // Trigger ranking score update
-        await updateAndSaveScore(userId);
+        const updatedScore = await updateAndSaveScore(userId);
 
         res.status(200).json({
+            success: true,
             message: "GitHub data synced successfully",
             data: {
-                username: githubUsername,
-                totalCommits: githubData.totalCommitContributions,
-                breakdown: githubData.breakdown
+                username: githubData.username,
+                name: githubData.name,
+                avatarUrl: githubData.avatarUrl,
+                profileUrl: githubData.profileUrl,
+                totalCommits: githubData.totalCommits,
+                totalRepos: githubData.totalRepos,
+                repositoriesCount: githubData.repositories.length,
+                repositories: githubData.repositories,
+                rankingScore: updatedScore ?? user.rankingScore
             }
         });
     } catch (error) {
         console.error("GitHub Sync Error:", error.message);
         res.status(500).json({ 
-            message: "Failed to sync GitHub data", 
-            error: error.message 
+            success: false,
+            message: error.message || "Failed to sync GitHub data" 
+        });
+    }
+};
+
+/**
+ * Disconnect GitHub profile for the logged-in user.
+ */
+const disconnectGitHubData = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        if (user.codingProfiles?.github) {
+            user.codingProfiles.github = {
+                username: "",
+                totalCommits: 0,
+                totalRepos: 0,
+                repositories: [],
+                connectedAt: null
+            };
+        }
+
+        if (Array.isArray(user.socialprofiles)) {
+            user.socialprofiles[1] = "";
+        }
+
+        await user.save();
+        const updatedScore = await updateAndSaveScore(userId);
+
+        res.status(200).json({
+            success: true,
+            message: "GitHub account disconnected successfully",
+            rankingScore: updatedScore ?? user.rankingScore
+        });
+    } catch (error) {
+        console.error("GitHub Disconnect Error:", error.message);
+        res.status(500).json({ 
+            success: false,
+            message: "Failed to disconnect GitHub account" 
         });
     }
 };
@@ -85,7 +249,6 @@ const syncleetcodeData = async (req, res) => {
             return res.status(400).json({ message: "Please add your regID in your LeetCode profile" });
         }
         
-        
         await user.save();
 
         // Trigger ranking score update
@@ -108,5 +271,10 @@ const syncleetcodeData = async (req, res) => {
     }
 };
 
-
-export {syncGitHubData , syncleetcodeData }
+export { 
+    getGitHubOAuthUrl, 
+    handleGitHubCallback, 
+    syncGitHubData, 
+    disconnectGitHubData, 
+    syncleetcodeData 
+};

@@ -16,13 +16,16 @@ export default function ProfileCard({ user, rankData }) {
   const rankOverall = rankData?.rankOverall ?? "—";
   const cgpa = user?.cgpa ?? 0;
   const leetcode = user?.codingProfiles?.leetcode?.solvedCount ?? 0;
+  const githubUser = user?.codingProfiles?.github?.username;
+  const githubCommits = user?.codingProfiles?.github?.totalCommits ?? 0;
+  const githubRepos = user?.codingProfiles?.github?.totalRepos ?? 0;
 
   /* Compute completion percentage */
   const checks = [
     { label: "Add profile picture", done: !!user?.profileimage },
-    { label: "Add bio", done: !!user?.department },
+    { label: "Add bio", done: !!user?.bio || !!user?.department },
     { label: "Add academic info", done: !!user?.semester && !!user?.year },
-    { label: "Add skills (3/5)", done: false }, // Future: link to user skills
+    { label: "Connect GitHub account", done: !!githubUser },
     { label: "Add social links", done: (user?.socialprofiles?.length || 0) > 0 },
   ];
   const doneCount = checks.filter((c) => c.done).length;
@@ -67,6 +70,12 @@ export default function ProfileCard({ user, rankData }) {
               <div className={s.statValue}>{leetcode}</div>
               <div className={s.statLabel}>LeetCode</div>
             </div>
+            {githubUser && (
+              <div className={`${s.statPill}`} style={{ background: "#0f172a", color: "#fff" }}>
+                <div className={s.statValue} style={{ color: "#38bdf8" }}>{githubCommits}</div>
+                <div className={s.statLabel} style={{ color: "#94a3b8" }}>Commits</div>
+              </div>
+            )}
           </div>
         </div>
       </div>

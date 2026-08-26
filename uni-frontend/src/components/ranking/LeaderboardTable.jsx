@@ -96,6 +96,7 @@ export default function Leaderboard() {
                 <li><strong>Certificate:</strong> <span>100 pts each</span></li>
                 <li><strong>LeetCode Solved:</strong> <span>10 pts each</span></li>
                 <li><strong>HackerRank Solved:</strong> <span>10 pts each</span></li>
+                <li><strong>GitHub Repositories:</strong> <span>20 pts each</span></li>
                 <li><strong>GitHub Commits:</strong> <span>5 pts each</span></li>
                 <li><strong>Platform Posts:</strong> <span>10 pts each</span></li>
               </ul>
@@ -334,6 +335,18 @@ export default function Leaderboard() {
                                     onClick={(e) => e.stopPropagation()}
                                   >
                                     LeetCode ↗
+                                  </a>
+                                )}
+                                {user.codingProfiles?.github?.username && (
+                                  <a
+                                    href={`https://github.com/${user.codingProfiles.github.username}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={s.githubBadge}
+                                    title={`GitHub: @${user.codingProfiles.github.username} (${user.codingProfiles.github.totalCommits || 0} commits, ${user.codingProfiles.github.totalRepos || 0} repos)`}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    GitHub ↗
                                   </a>
                                 )}
                               </div>

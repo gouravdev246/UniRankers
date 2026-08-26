@@ -83,9 +83,9 @@ export async function getLeetCodeStats(username) {
 
 }
 
-async function run (){
-  const run =  await getLeetCodeStats("gouravdev246")
-console.log(run);
-}
+// async function run (){
+//   const run =  await getLeetCodeStats("gouravdev246")
+// console.log(run);
+// }
 
-run();
+// run();

@@ -298,7 +298,12 @@ function PersonalInfoTab({ form, setField }) {
 /* ═══════════════════════════
    ACADEMICS TAB
    ═══════════════════════════ */
-function AcademicsTab({ form, setField }) {
+function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGitHub, syncingGithub, rawUser }) {
+  const isGithubConnected = !!rawUser?.codingProfiles?.github?.username;
+  const githubUsername = rawUser?.codingProfiles?.github?.username;
+  const commitsCount = rawUser?.codingProfiles?.github?.totalCommits || 0;
+  const reposCount = rawUser?.codingProfiles?.github?.totalRepos || 0;
+
   return (
     <div className={s.formCard}>
       <div className={s.fieldRow}>
@@ -340,13 +345,54 @@ function AcademicsTab({ form, setField }) {
           />
         </div>
         <div className={s.field}>
-          <label className={s.fieldLabel}>GitHub Username</label>
-          <input
-            className={s.fieldInput}
-            value={form.githubUser || ""}
-            onChange={(e) => setField("githubUser", e.target.value)}
-            placeholder="your_github"
-          />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <label className={s.fieldLabel}>GitHub (Verified via OAuth)</label>
+            {isGithubConnected && (
+              <span style={{ fontSize: 11, color: "#059669", fontWeight: 700 }}>
+                ✓ {commitsCount} Commits • {reposCount} Repos
+              </span>
+            )}
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            {isGithubConnected ? (
+              <>
+                <div
+                  className={s.fieldInput}
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "#f8fafc",
+                    color: "#0f172a",
+                    fontWeight: 600
+                  }}
+                >
+                  <span>🐙 @{githubUsername}</span>
+                  <span style={{ fontSize: 11, color: "#059669", marginLeft: "auto" }}>Verified</span>
+                </div>
+                <button
+                  type="button"
+                  className={s.syncBtn}
+                  onClick={onSyncGitHub}
+                  disabled={syncingGithub}
+                  style={{ padding: "8px 14px", fontSize: 12.5 }}
+                >
+                  {syncingGithub ? "Syncing..." : "🔄 Re-Sync"}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className={s.syncBtn}
+                onClick={onConnectOAuth}
+                disabled={syncingGithub}
+                style={{ width: "100%", padding: "10px 16px", justifyContent: "center" }}
+              >
+                {syncingGithub ? "Redirecting..." : "⚡ Connect GitHub (OAuth)"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -458,16 +504,21 @@ function SkillsTab({ form, setField }) {
 /* ═══════════════════════════
    LINKS & SOCIALS TAB
    ═══════════════════════════ */
-function LinksTab({ form, setField }) {
+function LinksTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGitHub, syncingGithub, rawUser }) {
   const socialLinks = [
     { icon: "🔗", label: "LinkedIn", key: 0 },
-    { icon: "🐙", label: "GitHub", key: 1 },
+    { icon: "🐙", label: "GitHub (Profile URL)", key: 1 },
     { icon: "🐦", label: "Twitter / X", key: 2 },
     { icon: "📷", label: "Instagram", key: 3 },
     { icon: "🌐", label: "Portfolio", key: 4 },
   ];
 
   const profiles = form.socialprofiles || [];
+  const githubProfile = rawUser?.codingProfiles?.github;
+  const isConnected = !!githubProfile?.username;
+  const totalCommits = githubProfile?.totalCommits || 0;
+  const totalRepos = githubProfile?.totalRepos || 0;
+  const repositories = githubProfile?.repositories || [];
 
   const updateLink = (idx, value) => {
     const updated = [...profiles];
@@ -476,19 +527,149 @@ function LinksTab({ form, setField }) {
   };
 
   return (
-    <div className={s.formCard}>
-      {socialLinks.map((link) => (
-        <div key={link.key} className={s.linkRow}>
-          <div className={s.linkIcon}>{link.icon}</div>
-          <input
-            className={s.linkInput}
-            value={profiles[link.key] || ""}
-            onChange={(e) => updateLink(link.key, e.target.value)}
-            placeholder={`${link.label} URL`}
-          />
+    <>
+      {/* ── GitHub OAuth Connect & Showcase Card ── */}
+      <div className={s.githubCard}>
+        <div className={s.githubHeader}>
+          <div className={s.githubTitleRow}>
+            <div className={s.githubIconBadge}>🐙</div>
+            <div>
+              <h3 className={s.githubTitle}>GitHub OAuth Connect &amp; Repositories</h3>
+              <p className={s.githubSubtitle}>
+                Securely authenticate with GitHub to verify your account, sync public repositories and commits, and earn ranking points (+5 pts/commit, +20 pts/repo).
+              </p>
+            </div>
+          </div>
+          <span className={`${s.githubStatusBadge} ${isConnected ? s.githubConnected : s.githubDisconnected}`}>
+            {isConnected ? `🟢 Verified: @${githubProfile.username}` : "⚪ Not Connected"}
+          </span>
         </div>
-      ))}
-    </div>
+
+        {!isConnected ? (
+          <div style={{ marginTop: 16, background: "#f8fafc", padding: 20, borderRadius: 12, border: "1px dashed #cbd5e1" }}>
+            <div style={{ fontSize: 13.5, color: "#475569", marginBottom: 14, lineHeight: 1.5 }}>
+              Connecting your GitHub profile authenticates your identity directly with GitHub OAuth2. No manual username entry required.
+            </div>
+            <button
+              type="button"
+              className={s.syncBtn}
+              onClick={onConnectOAuth}
+              disabled={syncingGithub}
+              style={{ fontSize: 14.5, padding: "12px 24px" }}
+            >
+              {syncingGithub ? "⏳ Redirecting to GitHub..." : "⚡ Connect with GitHub (OAuth)"}
+            </button>
+          </div>
+        ) : (
+          <div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 14, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#0f172a", color: "#fff", padding: "8px 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 700 }}>
+                <span>🐙 @{githubProfile.username}</span>
+                <a
+                  href={`https://github.com/${githubProfile.username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#38bdf8", textDecoration: "none", marginLeft: 4 }}
+                >
+                  ↗
+                </a>
+              </div>
+              <button
+                type="button"
+                className={s.syncBtn}
+                onClick={onSyncGitHub}
+                disabled={syncingGithub}
+              >
+                {syncingGithub ? "⏳ Syncing..." : "🔄 Re-Sync GitHub Data"}
+              </button>
+              <button
+                type="button"
+                className={s.disconnectBtn}
+                onClick={onDisconnectGitHub}
+                disabled={syncingGithub}
+              >
+                Disconnect
+              </button>
+            </div>
+
+            <div className={s.githubStatsRow}>
+              <div className={s.githubStatBox}>
+                <div className={s.githubStatNum}>{totalCommits}</div>
+                <div className={s.githubStatLabel}>Total Commits</div>
+                <div className={s.githubStatPoints}>+{totalCommits * 5} pts</div>
+              </div>
+              <div className={s.githubStatBox}>
+                <div className={s.githubStatNum}>{totalRepos}</div>
+                <div className={s.githubStatLabel}>Public Repositories</div>
+                <div className={s.githubStatPoints}>+{totalRepos * 20} pts</div>
+              </div>
+              <div className={s.githubStatBox}>
+                <div className={s.githubStatNum}>+{totalCommits * 5 + totalRepos * 20}</div>
+                <div className={s.githubStatLabel}>GitHub Rank Bonus</div>
+                <div className={s.githubStatPoints}>Applied to Rank</div>
+              </div>
+            </div>
+
+            {repositories.length > 0 && (
+              <div style={{ marginTop: 20 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e293b" }}>
+                    Verified Repositories ({repositories.length})
+                  </div>
+                  <a
+                    href={`https://github.com/${githubProfile.username}?tab=repositories`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ fontSize: 12, color: "#2563eb", textDecoration: "none", fontWeight: 600 }}
+                  >
+                    View All on GitHub ↗
+                  </a>
+                </div>
+                <div className={s.reposPreviewGrid}>
+                  {repositories.slice(0, 6).map((repo, idx) => (
+                    <a
+                      key={idx}
+                      href={repo.html_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={s.repoCard}
+                    >
+                      <div>
+                        <div className={s.repoName}>{repo.name}</div>
+                        {repo.description && (
+                          <div className={s.repoDesc}>{repo.description}</div>
+                        )}
+                      </div>
+                      <div className={s.repoMeta}>
+                        <span className={s.repoLang}>{repo.language || "Code"}</span>
+                        <span>⭐ {repo.stars || 0}</span>
+                        <span>🍴 {repo.forks || 0}</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── Social Profiles Card ── */}
+      <div className={s.formCard}>
+        <div className={s.sectionTitle} style={{ marginBottom: 16 }}>🌐 Other Social &amp; Portfolio Links</div>
+        {socialLinks.map((link) => (
+          <div key={link.key} className={s.linkRow}>
+            <div className={s.linkIcon}>{link.icon}</div>
+            <input
+              className={s.linkInput}
+              value={profiles[link.key] || ""}
+              onChange={(e) => updateLink(link.key, e.target.value)}
+              placeholder={`${link.label}`}
+            />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -588,27 +769,165 @@ export default function ProfileForm() {
     hackerrankUser: "",
   });
 
-  /* Raw user object for read-only fields */
   const [rawUser, setRawUser] = useState(null);
+  const [syncingGithub, setSyncingGithub] = useState(false);
 
   /* Helper to update single form field */
   const setField = useCallback((key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  /* ── Fetch current user profile ── */
+  /* ── Initiate GitHub OAuth Connect Flow ── */
+  const handleConnectWithGitHubOAuth = async () => {
+    setSyncingGithub(true);
+    try {
+      const { data } = await axios.get("/api/v1/social/github/oauth-url");
+      if (data.success && data.authUrl) {
+        window.location.href = data.authUrl;
+      } else {
+        throw new Error(data.message || "Failed to generate authorization URL");
+      }
+    } catch (err) {
+      console.error("GitHub OAuth initiation error:", err);
+      showToast(
+        err.response?.data?.message || err.message || "Could not start GitHub OAuth. Please make sure GITHUB_CLIENT_ID is set in backend .env.",
+        true
+      );
+      setSyncingGithub(false);
+    }
+  };
+
+  /* ── Dedicated GitHub Re-Sync (for already linked account) ── */
+  const handleSyncGitHub = async () => {
+    setSyncingGithub(true);
+    try {
+      const { data } = await axios.post("/api/v1/social/github/sync");
+
+      if (data.success) {
+        showToast(`GitHub synced! ${data.data.totalCommits || 0} commits & ${data.data.totalRepos || 0} repos found. Points updated! ✨`);
+        setField("githubUser", data.data.username);
+
+        const updatedUser = {
+          ...rawUser,
+          codingProfiles: {
+            ...(rawUser?.codingProfiles || {}),
+            github: {
+              username: data.data.username,
+              totalCommits: data.data.totalCommits,
+              totalRepos: data.data.totalRepos,
+              repositories: data.data.repositories,
+              connectedAt: new Date()
+            }
+          },
+          rankingScore: data.data.rankingScore ?? rawUser?.rankingScore
+        };
+
+        setRawUser(updatedUser);
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        window.dispatchEvent(new Event("userUpdate"));
+
+        // Refresh user ranking data
+        if (updatedUser._id || updatedUser.id) {
+          try {
+            const rankRes = await axios.get(`/api/v1/rankings/user/${updatedUser._id || updatedUser.id}`);
+            setRankData(rankRes.data.user);
+          } catch {}
+        }
+      }
+    } catch (err) {
+      console.error("GitHub sync error:", err);
+      showToast(err.response?.data?.message || "Failed to sync GitHub data.", true);
+    } finally {
+      setSyncingGithub(false);
+    }
+  };
+
+  /* ── Dedicated GitHub Disconnect ── */
+  const handleDisconnectGitHub = async () => {
+    if (!confirm("Are you sure you want to disconnect your GitHub profile?")) return;
+
+    setSyncingGithub(true);
+    try {
+      const { data } = await axios.post("/api/v1/social/github/disconnect");
+      if (data.success) {
+        showToast("GitHub account disconnected.");
+        setField("githubUser", "");
+
+        const updatedUser = {
+          ...rawUser,
+          codingProfiles: {
+            ...(rawUser?.codingProfiles || {}),
+            github: {
+              username: "",
+              totalCommits: 0,
+              totalRepos: 0,
+              repositories: [],
+              connectedAt: null
+            }
+          },
+          rankingScore: data.rankingScore ?? rawUser?.rankingScore
+        };
+
+        setRawUser(updatedUser);
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        window.dispatchEvent(new Event("userUpdate"));
+
+        if (updatedUser._id || updatedUser.id) {
+          try {
+            const rankRes = await axios.get(`/api/v1/rankings/user/${updatedUser._id || updatedUser.id}`);
+            setRankData(rankRes.data.user);
+          } catch {}
+        }
+      }
+    } catch (err) {
+      console.error("GitHub disconnect error:", err);
+      showToast("Failed to disconnect GitHub account.", true);
+    } finally {
+      setSyncingGithub(false);
+    }
+  };
+
+  /* ── Fetch current user profile & check for OAuth redirect params ── */
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        // The login flow stores user in the JWT cookie.
-        // We attempt to get user data via a GET to /api/v1/auth/me
-        // If that endpoint doesn't exist, we fallback to localStorage.
         let userData = null;
 
         // Try localStorage first (set during login)
         const stored = localStorage.getItem("user");
         if (stored) {
           userData = JSON.parse(stored);
+        }
+
+        // Also check URL parameters if redirected from GitHub OAuth callback
+        if (typeof window !== "undefined") {
+          const urlParams = new URLSearchParams(window.location.search);
+          const githubStatus = urlParams.get("github_status");
+          const githubUsername = urlParams.get("username");
+          const commits = urlParams.get("commits");
+          const repos = urlParams.get("repos");
+          const errorMsg = urlParams.get("message");
+
+          if (githubStatus === "success") {
+            showToast(`GitHub account @${githubUsername || "user"} successfully connected! (${commits || 0} commits, ${repos || 0} repos) 🎉`);
+            window.history.replaceState({}, document.title, window.location.pathname);
+
+            if (userData) {
+              userData.codingProfiles = {
+                ...(userData.codingProfiles || {}),
+                github: {
+                  username: githubUsername,
+                  totalCommits: Number(commits) || 0,
+                  totalRepos: Number(repos) || 0,
+                  connectedAt: new Date()
+                }
+              };
+              localStorage.setItem("user", JSON.stringify(userData));
+            }
+          } else if (githubStatus === "error") {
+            showToast(`GitHub Connect Error: ${decodeURIComponent(errorMsg || "Failed to authenticate with GitHub")}`, true);
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
         }
 
         if (userData) {
@@ -676,7 +995,13 @@ export default function ProfileForm() {
         interests: form.interests,
         codingProfiles: {
           leetcode: { username: form.leetcodeUser },
-          github: { username: form.githubUser },
+          github: { 
+            username: rawUser?.codingProfiles?.github?.username || form.githubUser,
+            totalCommits: rawUser?.codingProfiles?.github?.totalCommits || 0,
+            totalRepos: rawUser?.codingProfiles?.github?.totalRepos || 0,
+            repositories: rawUser?.codingProfiles?.github?.repositories || [],
+            connectedAt: rawUser?.codingProfiles?.github?.connectedAt || null
+          },
           hackerrank: { username: form.hackerrankUser }
         }
       };
@@ -692,15 +1017,9 @@ export default function ProfileForm() {
         setShowPrompt(false);
       }
 
-      // Sync coding stats in the background asynchronously ONLY if the username was updated
       const oldLeetCode = rawUser?.codingProfiles?.leetcode?.username || "";
-      const oldGitHub = rawUser?.codingProfiles?.github?.username || "";
-
       if (form.leetcodeUser && form.leetcodeUser !== oldLeetCode) {
         axios.post("/api/v1/social/leetcode/sync", { username: form.leetcodeUser }).catch(() => {});
-      }
-      if (form.githubUser && form.githubUser !== oldGitHub) {
-        axios.post("/api/v1/social/github/sync", { username: form.githubUser }).catch(() => {});
       }
 
       showToast("Profile updated successfully! ✨");
@@ -754,11 +1073,31 @@ export default function ProfileForm() {
       case "Personal Info":
         return <PersonalInfoTab form={form} setField={setField} />;
       case "Academics":
-        return <AcademicsTab form={form} setField={setField} />;
+        return (
+          <AcademicsTab 
+            form={form} 
+            setField={setField} 
+            onConnectOAuth={handleConnectWithGitHubOAuth}
+            onSyncGitHub={handleSyncGitHub}
+            onDisconnectGitHub={handleDisconnectGitHub}
+            syncingGithub={syncingGithub}
+            rawUser={rawUser}
+          />
+        );
       case "Skills & Interests":
         return <SkillsTab form={form} setField={setField} />;
       case "Links & Socials":
-        return <LinksTab form={form} setField={setField} />;
+        return (
+          <LinksTab 
+            form={form} 
+            setField={setField} 
+            onConnectOAuth={handleConnectWithGitHubOAuth}
+            onSyncGitHub={handleSyncGitHub}
+            onDisconnectGitHub={handleDisconnectGitHub}
+            syncingGithub={syncingGithub}
+            rawUser={rawUser}
+          />
+        );
       case "Achievements":
         return <AchievementsTab user={rawUser} />;
       default:

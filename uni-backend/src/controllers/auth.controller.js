@@ -200,7 +200,10 @@ export const updateUser = async (req, res) => {
                 },
                 github: {
                     username: codingProfiles.github?.username !== undefined ? codingProfiles.github.username : (user.codingProfiles.github?.username || ""),
-                    totalCommits: user.codingProfiles.github?.totalCommits || 0
+                    totalCommits: codingProfiles.github?.totalCommits !== undefined ? codingProfiles.github.totalCommits : (user.codingProfiles.github?.totalCommits || 0),
+                    totalRepos: codingProfiles.github?.totalRepos !== undefined ? codingProfiles.github.totalRepos : (user.codingProfiles.github?.totalRepos || 0),
+                    repositories: codingProfiles.github?.repositories !== undefined ? codingProfiles.github.repositories : (user.codingProfiles.github?.repositories || []),
+                    connectedAt: codingProfiles.github?.connectedAt !== undefined ? codingProfiles.github.connectedAt : (user.codingProfiles.github?.connectedAt || null)
                 }
             };
         }
