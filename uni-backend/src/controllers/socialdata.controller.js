@@ -18,18 +18,19 @@ const getGitHubOAuthUrl = async (req, res) => {
         const userId = req.user._id;
         const clientOrigin = req.headers.origin || req.headers.referer ? new URL(req.headers.referer || req.headers.origin).origin : (ENV.FRONTEND_URL || 'https://unirankers.vercel.app');
 
-        // Sign state with JWT so we can securely identify the user and client origin on callback
-        const state = jwt.sign({ userId, clientOrigin, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
-
         const host = req.get('host');
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || (host.includes('localhost') ? 'http' : 'https');
         const callbackUrl = ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
+
+        // Sign state with JWT so we can securely identify the user, client origin, and callbackUrl
+        const state = jwt.sign({ userId, clientOrigin, callbackUrl, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
 
         const authUrl = getGitHubOAuthAuthorizeUrl(state, callbackUrl);
 
         return res.status(200).json({
             success: true,
-            authUrl
+            authUrl,
+            callbackUrl
         });
     } catch (error) {
         console.error("Get GitHub OAuth URL Error:", error.message);
@@ -85,8 +86,8 @@ const handleGitHubCallback = async (req, res) => {
         }
 
         const host = req.get('host');
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-        const callbackUrl = ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || (host.includes('localhost') ? 'http' : 'https');
+        const callbackUrl = decoded.callbackUrl || ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
 
         // 1. Exchange code for access token
         const accessToken = await exchangeCodeForToken(code, callbackUrl);
