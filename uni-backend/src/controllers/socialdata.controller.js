@@ -25,7 +25,8 @@ const getGitHubOAuthUrl = async (req, res) => {
         // Sign state with JWT so we can securely identify the user, client origin, and callbackUrl
         const state = jwt.sign({ userId, clientOrigin, callbackUrl, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
 
-        const authUrl = getGitHubOAuthAuthorizeUrl(state, callbackUrl);
+        // If redirect_uri is omitted, GitHub automatically redirects to the callback URL configured in the GitHub OAuth App
+        const authUrl = getGitHubOAuthAuthorizeUrl(state);
 
         return res.status(200).json({
             success: true,
@@ -87,10 +88,8 @@ const handleGitHubCallback = async (req, res) => {
 
         const host = req.get('host');
         const protocol = req.headers['x-forwarded-proto'] || req.protocol || (host.includes('localhost') ? 'http' : 'https');
-        const callbackUrl = decoded.callbackUrl || ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
-
         // 1. Exchange code for access token
-        const accessToken = await exchangeCodeForToken(code, callbackUrl);
+        const accessToken = await exchangeCodeForToken(code);
 
         // 2. Fetch authenticated user data and repositories
         const githubData = await getAuthenticatedGitHubUserData(accessToken);

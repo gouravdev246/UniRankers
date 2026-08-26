@@ -139,7 +139,7 @@ export async function getTotalCommitContributions(username, options = {}) {
 /**
  * Generate the GitHub OAuth authorize URL for user consent.
  */
-export function getGitHubOAuthAuthorizeUrl(state, redirectUri) {
+export function getGitHubOAuthAuthorizeUrl(state, redirectUri = null) {
     const clientId = ENV.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID;
     if (!clientId) {
         throw new Error('GITHUB_CLIENT_ID is not configured in environment variables.');
@@ -151,8 +151,8 @@ export function getGitHubOAuthAuthorizeUrl(state, redirectUri) {
         state: state || ''
     });
 
-    if (redirectUri) {
-        params.append('redirect_uri', redirectUri);
+    if (redirectUri && redirectUri.trim() !== '') {
+        params.append('redirect_uri', redirectUri.trim());
     }
 
     return `https://github.com/login/oauth/authorize?${params.toString()}`;
@@ -161,7 +161,7 @@ export function getGitHubOAuthAuthorizeUrl(state, redirectUri) {
 /**
  * Exchange temporary authorization code for a GitHub OAuth Access Token.
  */
-export async function exchangeCodeForToken(code, redirectUri) {
+export async function exchangeCodeForToken(code, redirectUri = null) {
     const clientId = ENV.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID;
     const clientSecret = ENV.GITHUB_CLIENT_SECRET || process.env.GITHUB_CLIENT_SECRET;
 
@@ -175,8 +175,8 @@ export async function exchangeCodeForToken(code, redirectUri) {
         code
     };
 
-    if (redirectUri) {
-        bodyPayload.redirect_uri = redirectUri;
+    if (redirectUri && redirectUri.trim() !== '') {
+        bodyPayload.redirect_uri = redirectUri.trim();
     }
 
     const response = await fetch('https://github.com/login/oauth/access_token', {
