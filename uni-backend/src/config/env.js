@@ -56,7 +56,7 @@ export const ENV = {
     GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID || '',
     GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET || '',
     GITHUB_CALLBACK_URL: process.env.GITHUB_CALLBACK_URL || '',
-    FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:3000',
+    FRONTEND_URL: process.env.FRONTEND_URL || (process.env.NODE_ENV === 'production' ? 'https://unirankers.vercel.app' : 'http://localhost:3000'),
     NEBIUS_API_KEY : process.env.NEBIUS_API_KEY,
     STREAM_API_KEY: process.env.STREAM_API_KEY,
     STREAM_API_SECRET: process.env.STREAM_API_SECRET || process.env.STREAM_SECRET_KEY || process.env.STREAM_API_SECRECT,

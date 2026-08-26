@@ -16,12 +16,13 @@ import { updateAndSaveScore } from "../services/ranking.service.js";
 const getGitHubOAuthUrl = async (req, res) => {
     try {
         const userId = req.user._id;
+        const clientOrigin = req.headers.origin || req.headers.referer ? new URL(req.headers.referer || req.headers.origin).origin : (ENV.FRONTEND_URL || 'https://unirankers.vercel.app');
 
-        // Sign state with JWT so we can securely identify the user on callback
-        const state = jwt.sign({ userId, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
+        // Sign state with JWT so we can securely identify the user and client origin on callback
+        const state = jwt.sign({ userId, clientOrigin, timestamp: Date.now() }, ENV.JWT_SECRET, { expiresIn: '15m' });
 
         const host = req.get('host');
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
         const callbackUrl = ENV.GITHUB_CALLBACK_URL || `${protocol}://${host}/api/v1/social/github/callback`;
 
         const authUrl = getGitHubOAuthAuthorizeUrl(state, callbackUrl);
@@ -43,9 +44,19 @@ const getGitHubOAuthUrl = async (req, res) => {
  * Handle OAuth callback from GitHub after user authorizes.
  */
 const handleGitHubCallback = async (req, res) => {
-    const frontendUrl = ENV.FRONTEND_URL || 'http://localhost:3000';
+    let frontendUrl = ENV.FRONTEND_URL || 'https://unirankers.vercel.app';
     try {
         const { code, state, error, error_description } = req.query;
+
+        // Try decoding state early to determine the correct redirect origin
+        if (state) {
+            try {
+                const preDecoded = jwt.verify(state, ENV.JWT_SECRET);
+                if (preDecoded.clientOrigin) {
+                    frontendUrl = preDecoded.clientOrigin;
+                }
+            } catch {}
+        }
 
         if (error) {
             console.error("GitHub OAuth Error from GitHub:", error, error_description);
@@ -60,6 +71,9 @@ const handleGitHubCallback = async (req, res) => {
         let decoded;
         try {
             decoded = jwt.verify(state, ENV.JWT_SECRET);
+            if (decoded.clientOrigin) {
+                frontendUrl = decoded.clientOrigin;
+            }
         } catch (jwtErr) {
             return res.redirect(`${frontendUrl}/profile?github_status=error&message=${encodeURIComponent("Invalid or expired session state. Please try again.")}`);
         }

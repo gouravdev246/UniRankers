@@ -4,10 +4,9 @@ const nextConfig = {
   reactCompiler: true, 
 
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL || "http://unibackend-loadbalancer-1319066357.ap-south-1.elb.amazonaws.com";
+    const backendUrl = process.env.BACKEND_URL || "https://api.bemylove.in";
     return [
       {
-        // FIX: Added '/' before :path* to ensure correct path matching
         source: "/api/v1/:path*", 
         destination: `${backendUrl}/api/v1/:path*`,
       },
