@@ -1,7 +1,7 @@
 "use client";
 
 import s from "./ProfileSection.module.css";
-
+import axios from "axios";
 /**
  * ProfileCard — Right sidebar "Profile Preview" + "Profile Completion" cards.
  * Consumes user data and rank stats passed from the parent.
@@ -30,6 +30,8 @@ export default function ProfileCard({ user, rankData }) {
   ];
   const doneCount = checks.filter((c) => c.done).length;
   const pct = Math.round((doneCount / checks.length) * 100);
+
+
 
   return (
     <aside className={s.rightCol}>

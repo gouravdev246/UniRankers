@@ -303,6 +303,14 @@ function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconne
   const githubUsername = rawUser?.codingProfiles?.github?.username;
   const commitsCount = rawUser?.codingProfiles?.github?.totalCommits || 0;
   const reposCount = rawUser?.codingProfiles?.github?.totalRepos || 0;
+  const stored = localStorage.getItem("user");
+  const [userDetails, setUserDetails] = useState(null);
+  useEffect(() => {
+    if (stored) {
+      setUserDetails(JSON.parse(stored));
+    }
+  }, [stored]);
+  
 
   return (
     <div className={s.formCard}>
@@ -336,7 +344,7 @@ function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconne
 
       <div className={s.fieldRow} style={{ marginTop: 18 }}>
         <div className={s.field}>
-          <label className={s.fieldLabel}>LeetCode Username</label>
+          <label className={s.fieldLabel}>LeetCode Username  [ {userDetails?.regID} Add this in your leetcode about for verification]</label>
           <input
             className={s.fieldInput}
             value={form.leetcodeUser || ""}
@@ -1175,6 +1183,7 @@ export default function ProfileForm() {
 
         {/* Right — Preview */}
         <ProfileCard user={{ ...rawUser, ...form }} rankData={rankData} />
+        
       </div>
 
       {/* Toast notification */}

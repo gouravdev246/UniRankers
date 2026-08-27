@@ -54,7 +54,7 @@ app.use('/api/v1/admin', adminRoutes);
 
 // Health Check
 app.get('/', (req, res) => {
-    res.send('Hello Rankers.... Backend is Live! v1.0.1');
+    res.send('Hello Rankers.... Backend is Live! v1.0.2');
 });
 
 export default app;

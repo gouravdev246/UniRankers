@@ -253,14 +253,22 @@ const syncleetcodeData = async (req, res) => {
 
         console.log(`Syncing LeetCode data for: ${leetcodeUsername}`);
 
-        const leetcodeData = await getLeetCodeStats(leetcodeUsername);
+        let leetcodeData = await getLeetCodeStats(leetcodeUsername);
 
-        // Update User model
-        if(leetcodeData.profile?.aboutMe.includes(user.regID)){
-            user.codingProfiles.leetcode.username = leetcodeUsername;
+        if(user.codingProfiles.leetcode.username != "" && user.codingProfiles.leetcode.username != undefined){
+            console.log("HERE! 1")
             user.codingProfiles.leetcode.solvedCount = leetcodeData.solvedCount; 
         }else{
-            return res.status(400).json({ message: "Please add your regID in your LeetCode profile" });
+            console.log("HERE! 2")
+            if(leetcodeData.profile?.aboutMe.includes(user.regID)){
+                console.log("HERE! 3")
+                user.codingProfiles.leetcode.username = leetcodeUsername;
+                user.codingProfiles.leetcode.solvedCount = leetcodeData.solvedCount; 
+            }
+            else{
+                console.log("HERE! 4")
+                return res.status(400).json({ message: "Please add your regID in your LeetCode profile" });
+            }
         }
         
         await user.save();
