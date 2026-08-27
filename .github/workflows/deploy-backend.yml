@@ -30,6 +30,10 @@ jobs:
             echo "🚀 Navigating to backend directory..."
             cd ${{ secrets.TARGET_DIR || '/home/ubuntu/UniRankers' }}/uni-backend
 
+            echo "🔑 Ensuring GitHub SSH host key is trusted..."
+            mkdir -p ~/.ssh
+            ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+
             echo "📥 Fetching latest code..."
             git fetch --all
             git reset --hard origin/main || git reset --hard origin/master
