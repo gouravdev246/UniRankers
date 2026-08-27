@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+.env.*
+private
+private.pub
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

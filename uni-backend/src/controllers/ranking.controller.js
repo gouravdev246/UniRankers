@@ -6,7 +6,6 @@ import mongoose from "mongoose";
 import redis from "../config/redis.js";
 
 const getLeaderboard = async (req, res) => {
-    console.log("Leaderboard Route Hit")
     try {
         const { year } = req.query;
         const page = parseInt(req.query.page) || 1;
