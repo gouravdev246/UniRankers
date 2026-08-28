@@ -10,6 +10,12 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import PeopleIcon from "@mui/icons-material/People";
 import SchoolIcon from "@mui/icons-material/School";
 import ForumIcon from "@mui/icons-material/Forum";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
+
+import PersonIcon from "@mui/icons-material/Person";
+
 
 /* ═══════════════════════════════════════════
    HELPER — relative time
@@ -31,11 +37,12 @@ function timeAgo(date) {
 
 /* Notification type → emoji icon */
 const typeIcons = {
-  like: "❤️",
-  comment: "💬",
-  team_request: "👥",
-  mentorship_update: "🎓",
-  badge_awarded: "🏆",
+  like: <FavoriteIcon />,
+  comment: <ChatBubbleIcon />,
+  team_request: <PeopleIcon />,
+  mentorship_update: <SchoolIcon />,
+  badge_awarded: <EmojiEventsIcon />,
+  person: <PersonIcon />,
 };
 
 export default function Navbar() {
@@ -274,7 +281,7 @@ export default function Navbar() {
                   aria-label="Notifications"
                   onClick={toggleNotifPanel}
                 >
-                  🔔
+                  <NotificationsIcon style={{ fontSize: 20 }} />
                   {unreadCount > 0 && (
                     <span className={s.notifBadge}>
                       {unreadCount > 9 ? "9+" : unreadCount}

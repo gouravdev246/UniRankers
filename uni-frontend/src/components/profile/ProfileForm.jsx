@@ -5,21 +5,50 @@ import axios from "axios";
 import s from "./ProfileSection.module.css";
 import ProfileCard from "./ProfileCard";
 
+// Material UI Icons for Sidebar Navigation
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import SchoolIcon from "@mui/icons-material/School";
+import PeopleIcon from "@mui/icons-material/People";
+import RssFeedIcon from "@mui/icons-material/RssFeed";
+import ChatIcon from "@mui/icons-material/Chat";
+import PersonIcon from "@mui/icons-material/Person";
+import HistoryIcon from "@mui/icons-material/History";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
+import SettingsIcon from "@mui/icons-material/Settings";
+
+// Material UI Icons for Social Links & Achievements
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import TwitterIcon from "@mui/icons-material/Twitter";
+import InstagramIcon from "@mui/icons-material/Instagram";
+import LanguageIcon from "@mui/icons-material/Language";
+import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import WorkIcon from "@mui/icons-material/Work";
+import DescriptionIcon from "@mui/icons-material/Description";
+
+// Additional UI Icons
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
+import BuildIcon from "@mui/icons-material/Build";
+import StarIcon from "@mui/icons-material/Star";
+import SaveIcon from "@mui/icons-material/Save";
+
 /* ═══════════════════════════
    LEFT SIDEBAR (static nav)
    ═══════════════════════════ */
 function Sidebar() {
   const links = [
-    { icon: "🏠", label: "Dashboard" },
-    { icon: "🏆", label: "Rankings" },
-    { icon: "🎓", label: "Mentors" },
-    { icon: "👥", label: "Teams" },
-    { icon: "📰", label: "Feed" },
-    { icon: "💬", label: "Messages" },
-    { icon: "👤", label: "Profile", active: true },
-    { icon: "⏱️", label: "My Activity" },
-    { icon: "🔖", label: "Saved" },
-    { icon: "⚙️", label: "Settings" },
+    { icon: <DashboardIcon style={{ fontSize: 18 }} />, label: "Dashboard" },
+    { icon: <EmojiEventsIcon style={{ fontSize: 18 }} />, label: "Rankings" },
+    { icon: <SchoolIcon style={{ fontSize: 18 }} />, label: "Mentors" },
+    { icon: <PeopleIcon style={{ fontSize: 18 }} />, label: "Teams" },
+    { icon: <RssFeedIcon style={{ fontSize: 18 }} />, label: "Feed" },
+    { icon: <ChatIcon style={{ fontSize: 18 }} />, label: "Messages" },
+    { icon: <PersonIcon style={{ fontSize: 18 }} />, label: "Profile", active: true },
+    { icon: <HistoryIcon style={{ fontSize: 18 }} />, label: "My Activity" },
+    { icon: <BookmarkIcon style={{ fontSize: 18 }} />, label: "Saved" },
+    { icon: <SettingsIcon style={{ fontSize: 18 }} />, label: "Settings" },
   ];
 
   return (
@@ -40,7 +69,9 @@ function Sidebar() {
 
       {/* Upgrade CTA */}
       <div className={s.upgradeCard}>
-        <div className={s.upgradeIcon}>👑</div>
+        <div className={s.upgradeIcon}>
+          <WorkspacePremiumIcon style={{ fontSize: 32, color: "#0d9488" }} />
+        </div>
         <div className={s.upgradeTitle}>Upgrade to Supporter</div>
         <div className={s.upgradeSub}>
           Get verified badge, priority visibility and exclusive perks.
@@ -298,11 +329,25 @@ function PersonalInfoTab({ form, setField }) {
 /* ═══════════════════════════
    ACADEMICS TAB
    ═══════════════════════════ */
-function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGitHub, syncingGithub, rawUser }) {
+function AcademicsTab({ 
+  form, 
+  setField, 
+  onConnectOAuth, 
+  onSyncGitHub, 
+  onDisconnectGitHub, 
+  syncingGithub, 
+  onSyncLeetCode,
+  syncingLeetcode,
+  rawUser 
+}) {
   const isGithubConnected = !!rawUser?.codingProfiles?.github?.username;
   const githubUsername = rawUser?.codingProfiles?.github?.username;
   const commitsCount = rawUser?.codingProfiles?.github?.totalCommits || 0;
   const reposCount = rawUser?.codingProfiles?.github?.totalRepos || 0;
+
+  const leetcodeSolved = rawUser?.codingProfiles?.leetcode?.solvedCount ?? 0;
+  const isLeetcodePresent = !!(form.leetcodeUser && form.leetcodeUser.trim().length > 0);
+
   const stored = localStorage.getItem("user");
   const [userDetails, setUserDetails] = useState(null);
   useEffect(() => {
@@ -311,6 +356,7 @@ function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconne
     }
   }, [stored]);
   
+  const regId = rawUser?.regID || userDetails?.regID || form.regID;
 
   return (
     <div className={s.formCard}>
@@ -344,13 +390,36 @@ function AcademicsTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconne
 
       <div className={s.fieldRow} style={{ marginTop: 18 }}>
         <div className={s.field}>
-          <label className={s.fieldLabel}>LeetCode Username  [ {userDetails?.regID} Add this in your leetcode about for verification]</label>
-          <input
-            className={s.fieldInput}
-            value={form.leetcodeUser || ""}
-            onChange={(e) => setField("leetcodeUser", e.target.value)}
-            placeholder="your_leetcode"
-          />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <label className={s.fieldLabel}>
+              LeetCode Username {regId ? `[ ${regId} Add this in your leetcode about for verification]` : ""}
+            </label>
+            {leetcodeSolved > 0 && (
+              <span style={{ fontSize: 11, color: "#059669", fontWeight: 700 }}>
+                ✓ {leetcodeSolved} Solved
+              </span>
+            )}
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input
+              className={s.fieldInput}
+              style={{ flex: 1 }}
+              value={form.leetcodeUser || ""}
+              onChange={(e) => setField("leetcodeUser", e.target.value)}
+              placeholder="your_leetcode"
+            />
+            {isLeetcodePresent && (
+              <button
+                type="button"
+                className={s.syncBtn}
+                onClick={onSyncLeetCode}
+                disabled={syncingLeetcode}
+                style={{ padding: "8px 14px", fontSize: 12.5 }}
+              >
+                {syncingLeetcode ? "Fetching..." : "⚡ Fetch"}
+              </button>
+            )}
+          </div>
         </div>
         <div className={s.field}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -457,7 +526,9 @@ function SkillsTab({ form, setField }) {
       <div className={s.dualSection}>
         {/* Skills */}
         <div>
-          <div className={s.sectionTitle}>🛠️ Skills</div>
+          <div className={s.sectionTitle}>
+            <BuildIcon style={{ fontSize: 18, color: "#ef4444", marginRight: 6 }} /> Skills
+          </div>
           <div className={s.tagList}>
             {(form.skills || []).map((sk, i) => (
               <span key={i} className={s.tag}>
@@ -482,7 +553,9 @@ function SkillsTab({ form, setField }) {
 
         {/* Interests */}
         <div>
-          <div className={s.sectionTitle}>⭐ Interests</div>
+          <div className={s.sectionTitle}>
+            <StarIcon style={{ fontSize: 18, color: "#f59e0b", marginRight: 6 }} /> Interests
+          </div>
           <div className={s.tagList}>
             {(form.interests || []).map((it, i) => (
               <span key={i} className={`${s.tag} ${s.interest}`}>
@@ -514,11 +587,11 @@ function SkillsTab({ form, setField }) {
    ═══════════════════════════ */
 function LinksTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGitHub, syncingGithub, rawUser }) {
   const socialLinks = [
-    { icon: "🔗", label: "LinkedIn", key: 0 },
-    { icon: "🐙", label: "GitHub (Profile URL)", key: 1 },
-    { icon: "🐦", label: "Twitter / X", key: 2 },
-    { icon: "📷", label: "Instagram", key: 3 },
-    { icon: "🌐", label: "Portfolio", key: 4 },
+    { icon: <LinkedInIcon style={{ fontSize: 20, color: "#0a66c2" }} />, label: "LinkedIn", key: 0 },
+    { icon: <GitHubIcon style={{ fontSize: 20, color: "#24292f" }} />, label: "GitHub (Profile URL)", key: 1 },
+    { icon: <TwitterIcon style={{ fontSize: 20, color: "#1da1f2" }} />, label: "Twitter / X", key: 2 },
+    { icon: <InstagramIcon style={{ fontSize: 20, color: "#e1306c" }} />, label: "Instagram", key: 3 },
+    { icon: <LanguageIcon style={{ fontSize: 20, color: "#475569" }} />, label: "Portfolio", key: 4 },
   ];
 
   const profiles = form.socialprofiles || [];
@@ -687,22 +760,22 @@ function LinksTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGi
 function AchievementsTab({ user }) {
   const stats = [
     {
-      icon: "🏆",
+      icon: <MilitaryTechIcon style={{ fontSize: 36, color: "#eab308" }} />,
       count: user?.hackathonCount || 0,
       label: "Hackathons",
     },
     {
-      icon: "🚀",
+      icon: <RocketLaunchIcon style={{ fontSize: 32, color: "#3b82f6" }} />,
       count: user?.projectCount || 0,
       label: "Projects",
     },
     {
-      icon: "💼",
+      icon: <WorkIcon style={{ fontSize: 32, color: "#10b981" }} />,
       count: user?.internshipCount || 0,
       label: "Internships",
     },
     {
-      icon: "📜",
+      icon: <DescriptionIcon style={{ fontSize: 32, color: "#6366f1" }} />,
       count: user?.certificateCount || 0,
       label: "Certificates",
     },
@@ -779,11 +852,60 @@ export default function ProfileForm() {
 
   const [rawUser, setRawUser] = useState(null);
   const [syncingGithub, setSyncingGithub] = useState(false);
+  const [syncingLeetcode, setSyncingLeetcode] = useState(false);
 
   /* Helper to update single form field */
   const setField = useCallback((key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   }, []);
+
+  /* ── Dedicated LeetCode Sync ── */
+  const handleSyncLeetCode = async () => {
+    const leetcodeUser = form.leetcodeUser?.trim() || rawUser?.codingProfiles?.leetcode?.username?.trim();
+    if (!leetcodeUser) {
+      showToast("Please enter a LeetCode username first.", true);
+      return;
+    }
+
+    setSyncingLeetcode(true);
+    try {
+      const { data } = await axios.post("/api/v1/social/leetcode/sync", { username: leetcodeUser }, { withCredentials: true });
+
+      showToast(data.message || `LeetCode synced! ${data.data?.solvedCount ?? 0} problems solved. ✨`);
+      if (data.data?.username) {
+        setField("leetcodeUser", data.data.username);
+      }
+
+      const updatedUser = {
+        ...rawUser,
+        codingProfiles: {
+          ...(rawUser?.codingProfiles || {}),
+          leetcode: {
+            username: data.data?.username || leetcodeUser,
+            solvedCount: data.data?.solvedCount ?? 0,
+            details: data.data?.details
+          }
+        }
+      };
+
+      setRawUser(updatedUser);
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      window.dispatchEvent(new Event("userUpdate"));
+
+      // Refresh user ranking data
+      if (updatedUser._id || updatedUser.id) {
+        try {
+          const rankRes = await axios.get(`/api/v1/rankings/user/${updatedUser._id || updatedUser.id}`);
+          setRankData(rankRes.data.user);
+        } catch {}
+      }
+    } catch (err) {
+      console.error("LeetCode sync error:", err);
+      showToast(err.response?.data?.message || err.message || "Failed to sync LeetCode data.", true);
+    } finally {
+      setSyncingLeetcode(false);
+    }
+  };
 
   /* ── Initiate GitHub OAuth Connect Flow ── */
   const handleConnectWithGitHubOAuth = async () => {
@@ -1089,6 +1211,8 @@ export default function ProfileForm() {
             onSyncGitHub={handleSyncGitHub}
             onDisconnectGitHub={handleDisconnectGitHub}
             syncingGithub={syncingGithub}
+            onSyncLeetCode={handleSyncLeetCode}
+            syncingLeetcode={syncingLeetcode}
             rawUser={rawUser}
           />
         );
@@ -1156,7 +1280,13 @@ export default function ProfileForm() {
                 onClick={handleSave}
                 disabled={saving}
               >
-                {saving ? "Saving..." : "💾 Save Changes"}
+                {saving ? (
+                  "Saving..."
+                ) : (
+                  <>
+                    <SaveIcon style={{ fontSize: 18, marginRight: 6 }} /> Save Changes
+                  </>
+                )}
               </button>
               <button className={s.cancelBtn} onClick={handleCancel}>
                 Cancel

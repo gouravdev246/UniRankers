@@ -131,11 +131,11 @@ const UserSchema = new mongoose.Schema({
 
 
 }, {
-    timestamps: true, // Adds createdAt and updatedAt fields
+    timestamps: true, 
 })
-// At the bottom of the User schema definition
-UserSchema.index({ rankingScore: -1 }); // Faster sorting
-UserSchema.index({ year: 1, rankingScore: -1 }); // Faster "Year-wise" ranking
+
+UserSchema.index({ rankingScore: -1 });
+UserSchema.index({ year: 1, rankingScore: -1 }); 
 
 
 
