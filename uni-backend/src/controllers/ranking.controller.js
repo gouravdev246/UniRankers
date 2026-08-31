@@ -12,8 +12,11 @@ const getLeaderboard = async (req, res) => {
         const limit = parseInt(req.query.limit) || 20;
         const skip = (page - 1) * limit;
 
-        // Build a dynamic filter object
-        const filter = {};
+        // Build a dynamic filter object (excluding admin accounts)
+        const filter = {
+            email: { $ne: "admin246@gmail.com" },
+            role: { $ne: "admin" }
+        };
         if (year) filter.year = parseInt(year);
 
         // Generate a dynamic key based on query parameters
