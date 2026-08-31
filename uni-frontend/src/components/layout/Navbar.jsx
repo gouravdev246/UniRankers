@@ -15,6 +15,9 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
 
 import PersonIcon from "@mui/icons-material/Person";
+import SettingsIcon from "@mui/icons-material/Settings";
+import FeedbackIcon from "@mui/icons-material/Feedback";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 
 /* ═══════════════════════════════════════════
@@ -412,20 +415,27 @@ export default function Navbar() {
                       className={s.dropdownItem}
                       onClick={() => setDropdownOpen(false)}
                     >
-                      👤 My Profile
+                      <PersonIcon style={{ fontSize: 18 }} /> My Profile
                     </Link>
                     <Link
                       href="/settings"
                       className={s.dropdownItem}
                       onClick={() => setDropdownOpen(false)}
                     >
-                      ⚙️ Settings
+                      <SettingsIcon style={{ fontSize: 18 }} /> Settings
+                    </Link>
+                    <Link
+                      href="/feedback"
+                      className={s.dropdownItem}
+                      onClick={() => setDropdownOpen(false)}
+                    >
+                      <FeedbackIcon style={{ fontSize: 18 }} /> Feedback
                     </Link>
                     <button
                       className={`${s.dropdownItem} ${s.logoutItem}`}
                       onClick={handleLogout}
                     >
-                      🚪 Logout
+                      <LogoutIcon style={{ fontSize: 18 }} /> Logout
                     </button>
                   </div>
                 )}

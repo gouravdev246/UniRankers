@@ -9,10 +9,28 @@ function makeHeaders(token) {
         'User-Agent': 'UniRankers-App' 
     };
     const authToken = token || ENV.GITHUB_TOKEN || process.env.GITHUB_TOKEN;
-    if (authToken && authToken.trim() !== '') {
-        headers.Authorization = `Bearer ${authToken}`;
+    if (authToken && typeof authToken === 'string' && authToken.trim() !== '') {
+        headers.Authorization = `Bearer ${authToken.trim()}`;
     }
     return headers;
+}
+
+/**
+ * Safe fetch helper for GitHub API that automatically falls back to unauthenticated 
+ * requests if an expired or invalid token produces a 401 Bad credentials error.
+ */
+async function safeFetchGitHub(url, token) {
+    let res = await fetch(url, { headers: makeHeaders(token) });
+    if (res.status === 401) {
+        console.warn(`[GitHub API] Token produced 401 Bad credentials. Retrying ${url} without token.`);
+        res = await fetch(url, { 
+            headers: { 
+                'Accept': 'application/vnd.github.v3+json, application/vnd.github.cloak-preview+json',
+                'User-Agent': 'UniRankers-App' 
+            } 
+        });
+    }
+    return res;
 }
 
 /* =========================================================================
@@ -313,14 +331,18 @@ export async function getGitHubUserData(username, token = null) {
         throw new Error('GitHub username is required');
     }
 
-    const headers = makeHeaders(token);
-
     // 1. Fetch GitHub User Profile
-    const userRes = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUsername)}`, { headers });
+    const userRes = await safeFetchGitHub(`https://api.github.com/users/${encodeURIComponent(cleanUsername)}`, token);
     if (userRes.status === 404) {
         throw new Error(`GitHub user "${cleanUsername}" not found.`);
     }
-    if (!userRes.ok && userRes.status !== 403) {
+    if (userRes.status === 403) {
+        const errJson = await userRes.json().catch(() => ({}));
+        if (errJson.message && errJson.message.toLowerCase().includes('rate limit')) {
+            throw new Error('GitHub API rate limit exceeded. Please connect via GitHub OAuth to enable unlimited authenticated sync.');
+        }
+    }
+    if (!userRes.ok) {
         const errText = await userRes.text();
         throw new Error(`GitHub API error (${userRes.status}): ${errText}`);
     }
@@ -333,15 +355,23 @@ export async function getGitHubUserData(username, token = null) {
     // 2. Fetch User Public Repositories (sorted by recent update)
     let rawRepos = [];
     try {
-        const reposRes = await fetch(
+        const reposRes = await safeFetchGitHub(
             `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/repos?per_page=100&sort=updated&type=owner`, 
-            { headers }
+            token
         );
         if (reposRes.ok) {
             rawRepos = await reposRes.json();
+        } else if (reposRes.status === 403) {
+            const errJson = await reposRes.json().catch(() => ({}));
+            if (errJson.message && errJson.message.toLowerCase().includes('rate limit')) {
+                throw new Error('GitHub API rate limit exceeded while fetching repositories. Please connect via GitHub OAuth.');
+            }
         }
     } catch (repoErr) {
         console.warn(`Could not fetch repos for ${cleanUsername}:`, repoErr.message);
+        if (repoErr.message.includes('rate limit')) {
+            throw repoErr;
+        }
     }
 
     const repositories = (Array.isArray(rawRepos) ? rawRepos : []).map(r => ({
@@ -357,9 +387,9 @@ export async function getGitHubUserData(username, token = null) {
     // 3. Fetch Total Commits Count
     let totalCommits = 0;
     try {
-        const searchRes = await fetch(
+        const searchRes = await safeFetchGitHub(
             `https://api.github.com/search/commits?q=author:${encodeURIComponent(cleanUsername)}`, 
-            { headers }
+            token
         );
         if (searchRes.ok) {
             const searchData = await searchRes.json();
@@ -367,9 +397,9 @@ export async function getGitHubUserData(username, token = null) {
                 totalCommits = searchData.total_count;
             }
         } else {
-            const eventsRes = await fetch(
+            const eventsRes = await safeFetchGitHub(
                 `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/events/public?per_page=100`, 
-                { headers }
+                token
             );
             if (eventsRes.ok) {
                 const events = await eventsRes.json();

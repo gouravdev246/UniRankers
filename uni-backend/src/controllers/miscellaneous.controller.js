@@ -1,6 +1,7 @@
 import Community from "../models/Community.js";
 import Post from "../models/Post.js";
 import Report from "../models/report.js";
+import FeedBack from "../models/FeedBack.js";
 
 
 
@@ -101,4 +102,23 @@ const getAllReports = async (req , res)=>{
 }
 
 
-export {reportUser , getAllReports}
+const giveFeedBack = async (req , res) => {
+    try{
+        const {feedback} = req.body;
+        const authorID = req.user.id;
+        if(!feedback){
+            return res.status(400).json({message : "Feedback is required"});
+        }
+        const newFeedback = new FeedBack({
+            author : authorID,
+            feedback
+        })
+        await newFeedback.save();
+        return res.status(200).json({success : true , message : "Feedback given successfully"});
+    }catch(err){
+        console.error(err);
+        return res.status(500).json({message : "Failed to give feedback"});
+    }
+}
+
+export {reportUser , getAllReports , giveFeedBack}

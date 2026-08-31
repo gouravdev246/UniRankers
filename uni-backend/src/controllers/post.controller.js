@@ -4,6 +4,7 @@ import Like from "../models/Like.js";
 import Comment from "../models/Comment.js";
 import { uploadOnCloudinary } from "../services/cloudynary.service.js";
 import { updateAndSaveScore } from "../services/ranking.service.js";
+import redis from "../config/redis.js"
 
 const createPost = async (req, res) => {
     try {

@@ -24,12 +24,12 @@ export const registerUser = async (req, res) => {
             });
         }
         const hashedPassword = await bcrypt.hash(password, 10);
-        // const otpData = await OTP.findOne({ email, otp });
-        // if (!otpData) {
-        //     return res.status(400).json({
-        //         message: "Invalid OTP"
-        //     });
-        // }
+        const otpData = await OTP.findOne({ email, otp });
+        if (!otpData) {
+            return res.status(400).json({
+                message: "Invalid OTP"
+            });
+        }
 
 
         const newUser = await User.create({
@@ -200,6 +200,7 @@ export const updateUser = async (req, res) => {
                 },
                 github: {
                     username: codingProfiles.github?.username !== undefined ? codingProfiles.github.username : (user.codingProfiles.github?.username || ""),
+                    accessToken: user.codingProfiles.github?.accessToken || undefined,
                     totalCommits: codingProfiles.github?.totalCommits !== undefined ? codingProfiles.github.totalCommits : (user.codingProfiles.github?.totalCommits || 0),
                     totalRepos: codingProfiles.github?.totalRepos !== undefined ? codingProfiles.github.totalRepos : (user.codingProfiles.github?.totalRepos || 0),
                     repositories: codingProfiles.github?.repositories !== undefined ? codingProfiles.github.repositories : (user.codingProfiles.github?.repositories || []),
@@ -305,7 +306,28 @@ export const otpGenerator = async (req, res) => {
             from: emailUser,
             to: email,
             subject: 'UniRankers - Your OTP Verification Code',
-            html: `<h1>Your OTP is: ${otp}</h1>`
+            html: `
+                <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fef5f0; padding: 40px 20px; text-align: center; color: #1e293b;">
+                    <div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border: 1px solid #f0ebe8; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02); text-align: left;">
+                        <div style="font-size: 24px; font-weight: 800; color: #ef4444; margin-bottom: 24px; text-align: center;">
+                            🎓 UniRankers
+                        </div>
+                        <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px;">Verify your email address</h2>
+                        <p style="font-size: 14.5px; color: #475569; line-height: 1.6; margin-bottom: 24px;">
+                            Thank you for signing up for UniRankers! To complete your registration and verify your email, please use the following One-Time Password (OTP):
+                        </p>
+                        <div style="background-color: #fef5f0; border-radius: 12px; padding: 18px; text-align: center; font-size: 32px; font-weight: 800; color: #ef4444; letter-spacing: 6px; font-family: monospace; margin-bottom: 24px; border: 1px dashed #f87171;">
+                            ${otp}
+                        </div>
+                        <p style="font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 0;">
+                            This verification code is valid for 5 minutes. If you did not request this code, you can safely ignore this email.
+                        </p>
+                    </div>
+                    <div style="margin-top: 24px; font-size: 12px; color: #94a3b8;">
+                        © 2026 UniRankers • Lovely Professional University
+                    </div>
+                </div>
+            `
         });
 
         res.status(200).json({ message: 'OTP sent successfully' });

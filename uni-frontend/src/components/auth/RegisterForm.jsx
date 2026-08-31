@@ -6,6 +6,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import s from "./Auth.module.css";
 
+// Professional Icons
+import SchoolIcon from "@mui/icons-material/School";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import AssignmentIcon from "@mui/icons-material/Assignment";
+import GroupsIcon from "@mui/icons-material/Groups";
+import LightbulbIcon from "@mui/icons-material/Lightbulb";
+
 export default function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -113,14 +120,18 @@ export default function RegisterForm() {
       <div className={s.authContainer}>
         {/* Left Side Info Panel */}
         <div className={s.banner}>
-          <div className={s.bannerLogo}>🎓 UniRankers</div>
+          <div className={s.bannerLogo}>
+            <SchoolIcon style={{ fontSize: 24 }} /> UniRankers
+          </div>
           <div className={s.bannerFeatures}>
             <div className={s.bannerTitle}>
               India's First Student<br />Ranking Platform.
             </div>
 
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>🌱</span>
+              <span className={s.featureIcon}>
+                <EmojiEventsIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Grow Your Reputation</h4>
                 <p className={s.featureDesc}>
@@ -130,7 +141,9 @@ export default function RegisterForm() {
             </div>
 
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>📝</span>
+              <span className={s.featureIcon}>
+                <AssignmentIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Post Your Achievements</h4>
                 <p className={s.featureDesc}>
@@ -140,7 +153,9 @@ export default function RegisterForm() {
             </div>
 
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>🤝</span>
+              <span className={s.featureIcon}>
+                <GroupsIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Collaborate with Teammates</h4>
                 <p className={s.featureDesc}>
@@ -153,7 +168,7 @@ export default function RegisterForm() {
         </div>
 
         {/* Right Side Form Panel */}
-        <div className={s.formSection} style={{ padding: "40px 56px" }}>
+        <div className={s.formSection} style={{ padding: "28px 36px" }}>
           <div className={s.formHeader}>
             <h2 className={s.formTitle}>Create Account</h2>
             <p className={s.formSubtitle}>Join the student ranking & networking platform.</p>
@@ -162,9 +177,10 @@ export default function RegisterForm() {
           {error && <div className={s.errorAlert}>{error}</div>}
 
           {/* Prompt explaining local OTP fallback */}
-          <div className={s.infoAlert}>
-            💡 <strong>Local Development Tip:</strong> If email credentials are not set up on your local server, you can use any dummy code (e.g. <code>123456</code>) to successfully register.
-          </div>
+          {/* <div className={s.infoAlert}>
+            <LightbulbIcon style={{ fontSize: 16, marginRight: 6, color: "#d97706", verticalAlign: "middle" }} />
+            <strong>Local Development Tip:</strong> If email credentials are not set up on your local server, you can use any dummy code (e.g. <code>123456</code>) to successfully register.
+          </div> */}
 
           <form onSubmit={handleSubmit}>
             <div className={s.gridRow}>

@@ -617,7 +617,7 @@ function LinksTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGi
             <div>
               <h3 className={s.githubTitle}>GitHub OAuth Connect &amp; Repositories</h3>
               <p className={s.githubSubtitle}>
-                Securely authenticate with GitHub to verify your account, sync public repositories and commits, and earn ranking points (+5 pts/commit, +20 pts/repo).
+                Securely authenticate with GitHub to verify your account, sync public repositories and commits, and earn ranking points (+1 pts/commit, +10 pts/repo).
               </p>
             </div>
           </div>
@@ -677,15 +677,15 @@ function LinksTab({ form, setField, onConnectOAuth, onSyncGitHub, onDisconnectGi
               <div className={s.githubStatBox}>
                 <div className={s.githubStatNum}>{totalCommits}</div>
                 <div className={s.githubStatLabel}>Total Commits</div>
-                <div className={s.githubStatPoints}>+{totalCommits * 5} pts</div>
+                <div className={s.githubStatPoints}>+{totalCommits * 1} pts</div>
               </div>
               <div className={s.githubStatBox}>
                 <div className={s.githubStatNum}>{totalRepos}</div>
                 <div className={s.githubStatLabel}>Public Repositories</div>
-                <div className={s.githubStatPoints}>+{totalRepos * 20} pts</div>
+                <div className={s.githubStatPoints}>+{totalRepos * 10} pts</div>
               </div>
               <div className={s.githubStatBox}>
-                <div className={s.githubStatNum}>+{totalCommits * 5 + totalRepos * 20}</div>
+                <div className={s.githubStatNum}>+{totalCommits * 1 + totalRepos * 10}</div>
                 <div className={s.githubStatLabel}>GitHub Rank Bonus</div>
                 <div className={s.githubStatPoints}>Applied to Rank</div>
               </div>
