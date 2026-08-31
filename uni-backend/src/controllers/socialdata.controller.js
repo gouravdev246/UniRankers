@@ -101,6 +101,7 @@ const handleGitHubCallback = async (req, res) => {
         // 3. Save verified GitHub data
         user.codingProfiles.github = {
             username: githubData.username,
+            accessToken: accessToken,
             totalCommits: githubData.totalCommits || 0,
             totalRepos: githubData.totalRepos || 0,
             repositories: githubData.repositories || [],
@@ -144,16 +145,23 @@ const syncGitHubData = async (req, res) => {
             });
         }
 
-        console.log(`[GitHub Re-Sync] Syncing GitHub data for verified user: ${githubUsername}`);
+        const userAccessToken = user.codingProfiles?.github?.accessToken || null;
+        console.log(`[GitHub Re-Sync] Syncing GitHub data for verified user: ${githubUsername} (Has Token: ${Boolean(userAccessToken)})`);
 
-        const githubData = await getGitHubUserData(githubUsername);
+        let githubData;
+        if (userAccessToken) {
+            githubData = await getAuthenticatedGitHubUserData(userAccessToken);
+        } else {
+            githubData = await getGitHubUserData(githubUsername, null);
+        }
 
         user.codingProfiles.github = {
             username: githubData.username,
+            accessToken: userAccessToken || githubData.accessToken || null,
             totalCommits: githubData.totalCommits || 0,
             totalRepos: githubData.totalRepos || 0,
             repositories: githubData.repositories || [],
-            connectedAt: user.codingProfiles.github.connectedAt || new Date()
+            connectedAt: user.codingProfiles.github?.connectedAt || new Date()
         };
 
         if (!Array.isArray(user.socialprofiles)) {

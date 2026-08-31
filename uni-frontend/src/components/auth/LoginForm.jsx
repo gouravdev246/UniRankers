@@ -7,6 +7,12 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import s from "./Auth.module.css";
 
+// Professional Icons
+import SchoolIcon from "@mui/icons-material/School";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import PeopleIcon from "@mui/icons-material/People";
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
+
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -126,14 +132,18 @@ export default function LoginForm() {
       <div className={s.authContainer}>
         {/* Left Side Info Panel */}
         <div className={s.banner}>
-          <div className={s.bannerLogo}>🎓 UniRankers</div>
+          <div className={s.bannerLogo}>
+            <SchoolIcon style={{ fontSize: 24 }} /> UniRankers
+          </div>
           <div className={s.bannerFeatures}>
             <div className={s.bannerTitle}>
               Track Your Rank.<br />Connect with Toppers.
             </div>
             
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>📈</span>
+              <span className={s.featureIcon}>
+                <TrendingUpIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Real-time Leaderboard</h4>
                 <p className={s.featureDesc}>
@@ -143,7 +153,9 @@ export default function LoginForm() {
             </div>
 
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>👥</span>
+              <span className={s.featureIcon}>
+                <PeopleIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Teammate Matching</h4>
                 <p className={s.featureDesc}>
@@ -153,7 +165,9 @@ export default function LoginForm() {
             </div>
 
             <div className={s.featureItem}>
-              <span className={s.featureIcon}>💎</span>
+              <span className={s.featureIcon}>
+                <WorkspacePremiumIcon style={{ fontSize: 18 }} />
+              </span>
               <div>
                 <h4 className={s.featureTitle}>Mentorship Access</h4>
                 <p className={s.featureDesc}>

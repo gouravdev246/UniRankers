@@ -78,6 +78,7 @@ const UserSchema = new mongoose.Schema({
         },
         github: { 
             username: String, 
+            accessToken: {type: String, default: '' },
             totalCommits: { type: Number, default: 0 },
             totalRepos: { type: Number, default: 0 },
             repositories: [{
